@@ -18,6 +18,15 @@ const say = (el, t, bad) => { el.textContent = t; el.className = 'msg' + (bad ? 
 
 const root = document.documentElement
 root.dataset.theme = localStorage.getItem('theme') || 'dark'
+
+/* Warna bar atas browser (Chrome Android, Safari, PWA) mengikuti tema situs: gelap = hitam, terang = putih keabu (sama dengan --bg). Ganti '#f4f6fb' jadi '#ffffff' kalau mau putih murni. */
+const BAR_COLOR = { dark: '#0d1016', light: '#f4f6fb' }
+const paintBar = () => {
+  let m = document.querySelector('meta[name="theme-color"]')
+  if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m) }
+  m.content = BAR_COLOR[root.dataset.theme] || BAR_COLOR.dark
+}
+paintBar()
 root.classList.add('js')
 
 /* ---------- skala tampilan situs (diatur admin di Dashboard Admin > Tampilan) ----------
@@ -164,6 +173,7 @@ document.body.insertAdjacentHTML('beforeend', `<div class="dr-bd" id="drbd"></di
 </aside>`)
 const syncTheme = () => {
   const dark = root.dataset.theme === 'dark'
+  paintBar()
   $('#theme').innerHTML = ni(dark ? 'sun' : 'moon')
   const sw = $('#drtheme'); if (sw) { sw.setAttribute('aria-checked', dark); sw.querySelector('b').textContent = dark ? 'Dark' : 'Light' }
   const pw = $('#pmtheme'); if (pw) { pw.setAttribute('aria-checked', dark); pw.querySelector('b').textContent = dark ? 'Gelap' : 'Terang' }
