@@ -13,7 +13,7 @@
 | **Neo-Swagger** | Custom-designed API Portal (Not your boring swagger). |
 | **Productivity** | Built-in Code Snippets (cURL, Fetch, Python). |
 | **Accessibility** | Bookmarking (Favorites) & Precise Deep Linking. |
-| **Fortified** | Built-in Rate Limiting, IP Whitelist & Ban System. |
+| **Fortified** | Built-in Rate Limiting & Ban System. |
 | **Cluster Mode** | Auto-scales to use all available CPU cores. |
 | **Type-Safe** | Full validation using `Zod` & `OpenAPI`. |
 | **Modular** | Clean architecture for easy scalability. |
