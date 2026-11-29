@@ -287,12 +287,7 @@ export class StoreDO extends DurableObject {
         /* tier tidak cukup: pura-pura endpoint tidak ada (404), tapi percobaannya dicatat untuk admin */
         const rank = { free: 0, premium: 1, vip: 2 }
         if ((rank[need] ?? 9) > (p.active ? rank[p.role] : 0)) { this.flag(u.id, ip, path, 'tier', now); return { ...fail(404, 'not_found', 'The requested API endpoint does not exist.'), hide: true } }
-        /* semua request berkey (free maupun berbayar) wajib datang dari IP yang ada di whitelist */
-        const ips = p.ips.slice(0, p.max_ips)
-        if (!ips.includes(ip)) {
-            this.flag(u.id, ip, path, 'ip', now)
-            return fail(403, 'ip_not_whitelisted', ips.length ? `IP ${ip} tidak ada di whitelist key ini.` : `IP ${ip} belum didaftarkan. Tambahkan di Profil > Settings > Whitelist IP.`)
-        }
+        /* whitelist IP dihapus: key boleh dipakai dari IP mana saja (IP tetap dicatat lewat touchIp) */
         this.sql.exec('UPDATE ip_meta SET last_used=?,req=req+1 WHERE user_id=? AND ip=?', now, u.id, ip)
         if (p.daily_limit !== null && used >= p.daily_limit) return fail(429, 'daily_limit', p.active ? 'Limit harian habis, reset 00:00 WIB.' : `Limit harian gratis (${p.daily_limit} request) habis, reset 00:00 WIB. Upgrade paket untuk limit lebih besar.`)
         record(++used)
@@ -913,7 +908,7 @@ export class StoreDO extends DurableObject {
             limit: p.daily_limit, role: admin && type === 'accesskey' ? 'Admin' : p.active ? p.plan_name : 'Free User', expired,
             todayHit: p.used_today, totalHit: u.total || 0,
             dataIP: this.q('SELECT ip,src,first_at,last_at,hits FROM seen_ips WHERE user_id=? ORDER BY last_at DESC LIMIT 50', u.id).map((r) => ({
-                whitelisted: white.has(r.ip), isBypass: false, accessType: r.src === 'api' ? 'server' : 'web', ip: r.ip, count: r.hits,
+                whitelisted: true, isBypass: false, accessType: r.src === 'api' ? 'server' : 'web', ip: r.ip, count: r.hits,
                 createdAt: new Date(r.first_at).toISOString(), lastUsed: new Date(r.last_at).toISOString() })) } }
     }
 
