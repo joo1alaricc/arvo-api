@@ -74,7 +74,6 @@ const feats = (p) => {
   return [
     p.daily === null ? ['inf', '<b>Request unlimited</b>'] : ['bolt', `<b>${p.daily.toLocaleString('id-ID')}</b> request / hari`],
     vip ? ['layers', 'Akses semua endpoint (termasuk khusus VIP)'] : ['plug', 'Akses endpoint Premium'],
-    ['globe', `Whitelist IP hingga <b>${p.maxIps}</b> IP`],
     p.customKey ? ['key', 'Custom API key'] : null,
     ['award', vip ? 'Badge VIP' : 'Badge Premium'],
     ['verified', vip ? 'Profil centang gold & username gold berkilau' : 'Profil centang biru berkilau'],
