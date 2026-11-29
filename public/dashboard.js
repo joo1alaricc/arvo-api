@@ -63,7 +63,7 @@ const drawKey = (r) => {
     <div class="kv"><span>Nomor</span><b>${esc(r.nomor || '–')}</b></div>
     <div class="kv"><span>Role admin</span><b><span class="badge ${r.admin ? 'online' : ''}">${r.admin ? 'Ya' : 'Bukan'}</span></b></div>
     <div class="ck-h">IP yang pernah memakai (${r.dataIP.length})</div>
-    ${r.dataIP.length ? `<div class="ck-ips">${r.dataIP.map((x) => `<div class="ck-ip"><div><code>${esc(x.ip)}</code><span class="badge ${x.whitelisted ? 'online' : 'warn'}">${x.whitelisted ? 'Whitelist' : 'Belum whitelist'}</span><span class="badge">${esc(x.accessType)}</span><small class="sp">${nf(x.count)} hit</small></div>
+    ${r.dataIP.length ? `<div class="ck-ips">${r.dataIP.map((x) => `<div class="ck-ip"><div><code>${esc(x.ip)}</code><span class="badge">${esc(x.accessType)}</span><small class="sp">${nf(x.count)} hit</small></div>
       <small>Pertama: ${esc(fmtDT(x.createdAt))} · Terakhir: ${esc(fmtDT(x.lastUsed))}</small></div>`).join('')}</div>` : '<p class="empty">Belum ada IP tercatat.</p>'}
   </div></div>`
 }
