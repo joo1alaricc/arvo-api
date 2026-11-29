@@ -349,7 +349,7 @@ const initProfileMenu = (user, who, doLogout) => {
   <div class="pm-sec">
     ${it('/profile.html', 'userc', 'Profil &amp; Kredensial', 'Ubah profil, foto &amp; keamanan')}
     ${it('/profile.html#settings', 'cog', 'Pengaturan Akun', 'Atur preferensi akun')}
-    ${it('/profile.html#settings', 'shieldk', 'Keamanan', 'Whitelist IP &amp; access key')}
+    ${it('/profile.html#settings', 'shieldk', 'Keamanan', 'Access key')}
   </div>
   <div class="pm-sec">
     ${it('/dashboard.html', 'bars', 'Dashboard', 'Lihat statistik')}
