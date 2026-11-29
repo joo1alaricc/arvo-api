@@ -81,14 +81,7 @@ const panelAccessKey = () => !who.is_admin ? '' : `<div class="sec">Access Key P
   <button class="btn go" id="akgen">${ico('plus')} Generate</button><p class="msg" id="akm"></p>
   <div style="height:14px"></div>`
 
-const panelSettings = () => `${panelAccessKey()}<div class="sec">Whitelist IP</div>
-  <p class="hint">IP kamu saat ini: <span class="cur">${esc(who.ip)}</span></p>
-  <p class="hint">Semua request dengan API key hanya diterima dari IP yang ada di daftar ini. Daftar kosong = semua request ditolak.</p>
-  <div class="hint" style="margin-bottom:0">IP Address (maksimal ${me.max_ips} IP${me.active ? '' : ', akun gratis'})</div>
-  <div class="iprow"><input id="nip" placeholder="Contoh: 192.168.1.1" autocomplete="off"><button class="btn ghost sm" id="myip" type="button">IP saya</button></div>
-  <p class="hint">Mendukung IPv4 dan IPv6 tunggal.</p>
-  <button class="btn go" id="addip">${ico('plus')} Add to Whitelist</button><p class="msg" id="ipm"></p>
-  <div class="tw" id="iplist" style="margin-top:12px"><p class="empty">Memuat…</p></div>${me.active ? '' : `<p class="hint">Butuh lebih banyak IP? <a href="/#paket" style="color:var(--blue)">Lihat paket</a></p>`}`
+const panelSettings = () => `${panelAccessKey()}`
 
 const panelManage = () => `<div class="danger-box">${tile('userx', 'red')}<h4>Hapus Akun</h4>
   <p class="hint">Aksi ini tidak bisa dibatalkan.</p>
@@ -182,7 +175,7 @@ async function render() {
       <div class="tile" style="--c:var(--blue)"><div><small>Hari ini</small><b>${me.used_today.toLocaleString('id-ID')}</b><small>${me.daily_limit === null ? 'Unlimited' : `sisa ${n(me.remaining)} / ${n(me.daily_limit)}`}</small></div><span class="ico">${ico('activity')}</span></div>
       <div class="tile" style="--c:var(--g)"><div><small>Total request</small><b>${me.total_requests.toLocaleString('id-ID')}</b><small>sejak bergabung</small></div><span class="ico">${ico('trend')}</span></div>
       <div class="tile" style="--c:var(--amber)"><div><small>Paket</small><b class="sm">${esc(me.plan_name || 'Free User')}</b><small>${me.expired ? 'habis' : me.active ? 'aktif' : 'gratis'}</small></div><span class="ico">${ico('shield')}</span></div>
-      <div class="tile" style="--c:var(--red)"><div><small>Masa aktif</small><b class="sm">${me.active ? (me.expires_at ? fmtDate(me.expires_at) : 'Permanen') : '–'}</b><small>${me.max_ips ? 'maks ' + me.max_ips + ' IP' : 'tanpa whitelist'}</small></div><span class="ico">${ico('clock')}</span></div>
+      <div class="tile" style="--c:var(--red)"><div><small>Masa aktif</small><b class="sm">${me.active ? (me.expires_at ? fmtDate(me.expires_at) : 'Permanen') : '–'}</b><small>semua IP diizinkan</small></div><span class="ico">${ico('clock')}</span></div>
     </div>
     ${me.daily_limit ? `<div class="meter" title="${pct.toFixed(0)}% limit harian terpakai"><i style="width:${pct}%"></i></div><p class="hint" style="margin:6px 0 0">Limit direset setiap 00:00 WIB.${me.active ? '' : ' Upgrade paket untuk limit lebih besar.'}</p>` : ''}
     <div id="use" style="margin-top:14px"></div>
