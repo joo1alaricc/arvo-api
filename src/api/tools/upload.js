@@ -21,13 +21,13 @@ const FormSchema = z.object({
 
 export const uploadRoute = createRoute({
     method: 'post',
-    path: '/api/upload',
-    summary: 'Upload File',
+    path: '/api/tools/upload',
+    summary: "Upload File",
     tags: ['tools'],
     description: 'Unggah file (gambar, video, audio, PDF, dokumen, zip, teks, maks 25 MB) ke CDN Arvo dan dapatkan link publiknya. Kirim sebagai multipart/form-data (field "file"), body mentah (?name=foto.jpg), atau JSON {"url": "..."} untuk mengunggah ulang dari URL. Khusus Premium ke atas.',
     'x-status': 'ONLINE',
-    'x-premium': true,
-    'x-access': 'premium',
+    'x-premium': false,
+    'x-access': 'free',
     /* Tampilan Playground: pilih file (multipart) + expired. Hanya dokumentasi; validator tetap JSON saja agar file besar tidak diparse dua kali. */
     'x-form': [
         { name: 'file', type: 'file', required: true, description: 'File yang diunggah (maks 25 MB).' },
