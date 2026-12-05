@@ -19,10 +19,39 @@ const FormSchema = z.object({
     expired: z.union([z.string(), z.number()]).optional().openapi({ example: '3600', description: 'Masa berlaku: detik atau 30m, 12h, 7d, 2w, 1y. 0 = permanen. Default 30d.' }),
 })
 
+const QuerySchema = z.object({
+    file: z.string().openapi({ example: 'https://example.com/foto.jpg', description: 'URL file yang diunggah ke CDN Arvo (http/https, maks 25 MB). Tipe file dibaca dari ekstensi URL / header respons.' }),
+    expired: z.union([z.string(), z.number()]).optional().openapi({ example: '7d', description: 'Masa berlaku: detik atau 30m, 12h, 7d, 2w, 1y. 0 = permanen. Kosong = 30 hari.' }),
+    name: z.string().optional().openapi({ example: 'foto.jpg', description: 'Opsional: nama file di CDN (menentukan ekstensi) kalau URL tidak berekstensi.' }),
+})
+
+const okResponse = {
+    content: { 'application/json': { schema: z.object({
+        status: z.boolean(), author: z.string(),
+        result: z.object({ id: z.number(), key: z.string(), name: z.string(), size: z.number(), mime: z.string(), url: z.string().url(), expires_at: z.string().nullable() }),
+        timestamp: z.string(), response_time: z.string(),
+    }) } },
+    description: 'File berhasil diunggah.',
+}
+
+/* GET /api/uploader/arvo?apikey=KEY&file=URL : unggah dari URL (cara tercepat untuk dicoba di browser / project sendiri). */
 export const uploaderArvoRoute = createRoute({
+    method: 'get',
+    path: '/api/uploader/arvo',
+    summary: 'CDN Arvo (dari URL)',
+    tags: ['uploader'],
+    description: 'Unggah file dari URL (parameter file) ke CDN Arvo dan dapatkan link publiknya. Untuk mengunggah file langsung dari perangkat, pakai POST /api/uploader/arvo (multipart field "file"). Khusus Premium ke atas.',
+    'x-status': 'ONLINE',
+    'x-premium': false,
+    'x-access': 'free',
+    request: { query: QuerySchema },
+    responses: { 200: okResponse, 400: { description: 'Input tidak valid.' }, 413: { description: 'File terlalu besar.' }, 415: { description: 'Tipe file tidak didukung.' }, 429: { description: 'Kuota penuh.' } },
+})
+
+export const uploaderArvoPostRoute = createRoute({
     method: 'post',
     path: '/api/uploader/arvo',
-    summary: "CDN Arvo",
+    summary: "CDN Arvo (kirim file)",
     tags: ['uploader'],
     description: 'Unggah file (gambar, video, audio, PDF, dokumen, zip, teks, maks 25 MB) ke CDN Arvo dan dapatkan link publiknya. Kirim sebagai multipart/form-data (field "file"), body mentah (?name=foto.jpg), atau JSON {"url": "..."} untuk mengunggah ulang dari URL. Khusus Premium ke atas.',
     'x-status': 'ONLINE',
@@ -82,7 +111,8 @@ export const uploaderArvoHandler = async (c) => {
     const fail = (status, message) => c.json({ status: false, author: AUTHOR, message }, status)
     const { max } = limitsOf(c)
     const q = c.req.query(), ct = (c.req.header('content-type') || '').toLowerCase()
-    let name = q.name, ttlRaw = q.expired ?? q.ttl, url = q.url, buf = null, mimeHint = ''
+    let name = q.name, ttlRaw = q.expired ?? q.ttl, url = q.file || q.url, buf = null, mimeHint = ''
+    if (c.req.method === 'GET' && !url) return fail(400, 'Parameter file wajib diisi (URL file), contoh: ?apikey=KEY&file=https://example.com/foto.jpg')
     try {
         if (ct.includes('multipart/form-data')) {
             if (parseInt(c.req.header('content-length') || '0', 10) > max + 65536) return fail(413, `File terlalu besar (maks ${max / 1048576} MB).`)
@@ -92,8 +122,8 @@ export const uploaderArvoHandler = async (c) => {
             buf = await file.arrayBuffer(); mimeHint = file.type
         } else if (ct.includes('application/json')) {
             const b = await c.req.json().catch(() => ({}))
-            url = b.url ?? url; name = b.name ?? name; ttlRaw = b.expired ?? b.ttl ?? ttlRaw
-        } else if (!url) {
+            url = b.url ?? b.file ?? url; name = b.name ?? name; ttlRaw = b.expired ?? b.ttl ?? ttlRaw
+        } else if (!url && c.req.method !== 'GET') {
             if (parseInt(c.req.header('content-length') || '0', 10) > max) return fail(413, `File terlalu besar (maks ${max / 1048576} MB).`)
             buf = await c.req.arrayBuffer()
         }
