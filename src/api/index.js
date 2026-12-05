@@ -18,7 +18,7 @@ import { mediafireRoute as downloaderMediafireRoute, mediafireHandler as downloa
 import { pinterestRoute as downloaderPinterestRoute, pinterestHandler as downloaderPinterestHandler } from './downloader/pinterest.js'
 import { spotifyRoute as downloaderSpotifyRoute, spotifyHandler as downloaderSpotifyHandler } from './downloader/spotify.js'
 import { twitterRoute as downloaderTwitterRoute, twitterHandler as downloaderTwitterHandler } from './downloader/twitter.js'
-import { uploadRoute as toolsUploadRoute, uploadHandler as toolsUploadHandler } from './tools/upload.js'
+import { uploaderArvoRoute, uploaderArvoHandler } from './uploader/arvo.js'
 import { claudeRoute as aiClaudeRoute, claudeHandler as aiClaudeHandler } from './ai/claude.js'
 import { copilotRoute as aiCopilotRoute, copilotHandler as aiCopilotHandler } from './ai/copilot.js'
 import { epsilonRoute as aiEpsilonRoute, epsilonHandler as aiEpsilonHandler } from './ai/epsilon.js'
@@ -61,7 +61,7 @@ const BUILTIN = [
     [downloaderTwitterRoute, downloaderTwitterHandler],
     [aiClaudeRoute, aiClaudeHandler],
     [aiCopilotRoute, aiCopilotHandler],
-    [toolsUploadRoute, toolsUploadHandler],
+    [uploaderArvoRoute, uploaderArvoHandler],
     [aiEpsilonRoute, aiEpsilonHandler],
     [aiFluxRoute, aiFluxHandler],
     [aiGeminiRoute, aiGeminiHandler],
