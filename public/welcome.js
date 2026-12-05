@@ -66,7 +66,17 @@ const POPUP_ONCE = false
 @keyframes wlGrid{0%{opacity:0}12%,40%{opacity:1}56%,100%{opacity:0}}
 @keyframes wlGlow{0%,100%{opacity:.35;transform:scale(.92)}55%,75%{opacity:.95;transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.wl-p{animation:none!important;stroke-dashoffset:0;stroke-opacity:0;fill-opacity:1}.wl-glow,.wl-grid,.wl-shine{animation:none}.wl-grid{opacity:0}}
-@media(max-width:600px){dialog.wl::before{margin:10px auto 0}.wl-in{padding-top:20px}}
+/* jendela mengambang di tengah layar (desktop & ponsel), bukan bottom sheet; masuk dari atas lalu bergoyang kecil */
+dialog.wl{position:fixed;inset:0;margin:auto!important;width:min(400px,92vw)!important;max-width:92vw;height:fit-content;max-height:90dvh;border-radius:24px!important;border:1px solid var(--line)!important;padding:0!important;overflow:auto;overscroll-behavior:contain;touch-action:none;
+  opacity:0;transform:translate3d(0,-28px,0) scale(.96);transition:opacity .35s ease,transform .45s ease,overlay .45s allow-discrete,display .45s allow-discrete}
+dialog.wl::before{display:none!important}
+dialog.wl[open]{opacity:1;transform:none;animation:wlDrop 1.05s cubic-bezier(.22,.8,.3,1) both}
+dialog.wl .wl-in{touch-action:manipulation}
+@starting-style{dialog.wl[open]{opacity:0}}
+@keyframes wlDrop{0%{opacity:0;transform:translate3d(0,-90px,0) scale(.96) rotate(-1.2deg)}38%{opacity:1;transform:translate3d(0,9px,0) scale(1.005) rotate(.7deg)}58%{transform:translate3d(0,-5px,0) rotate(-.45deg)}76%{transform:translate3d(0,2.5px,0) rotate(.2deg)}90%{transform:translate3d(0,-1px,0) rotate(-.06deg)}100%{opacity:1;transform:none}}
+html.wl-lock,html.wl-lock body{overflow:hidden!important;overscroll-behavior:none}
+@media(prefers-reduced-motion:reduce){dialog.wl[open]{animation:none}}
+.wl-in{padding-top:24px}
 .wl-in:focus{outline:0}`
   const addCss = () => { if (document.getElementById('wl-css')) return; const s = document.createElement('style'); s.id = 'wl-css'; s.textContent = CSS; document.head.append(s) }
 
@@ -82,7 +92,8 @@ const POPUP_ONCE = false
     d.querySelector('.wl-x').onclick = close
     d.addEventListener('click', (e) => { if (e.target === d) close() })   /* klik area gelap di luar kartu */
     d.querySelector('.wl-go').addEventListener('click', mark)
-    d.addEventListener('close', () => { mark(); setTimeout(() => d.remove(), 700) })
+    d.addEventListener('close', () => { mark(); document.documentElement.classList.remove('wl-lock'); setTimeout(() => d.remove(), 700) })
+    document.documentElement.classList.add('wl-lock')
     d.showModal()
   }
   /* tunggu splash selesai (kalau ada), baru hitung jeda */
