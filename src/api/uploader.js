@@ -4,7 +4,7 @@ import { store } from '../utils/session.js'
 /* Tools › Uploader (Cloudflare KV, tanpa R2/kartu).
  * - File disimpan di KV (binding UPLOADS) dengan expirationTtl, jadi kedaluwarsa dihapus otomatis oleh Cloudflare.
  * - Metadata (nama, ukuran, kedaluwarsa, pemilik) disimpan di StoreDO (tabel uploads) untuk daftar file per user.
- * - Dipasang di tools.js pada /api/tools/upload (sudah lewat requireUser + cek paket).
+ * - Halaman Uploader (sesi login) dipasang di tools.js pada /api/tools/upload; endpoint API publik ada di uploader/arvo.js (sudah lewat requireUser + cek paket).
  * - File publik dilayani lewat serveFile() (dipanggil dari index.js): <CDN_BASE>/<kode>.<ext> atau /f/<kode>.<ext>. */
 export const uploader = new Hono()
 
@@ -66,7 +66,7 @@ export const limitsOf = (c) => ({
 })
 export const mimeExt = (mime) => { const m = String(mime || '').split(';')[0].trim().toLowerCase(); return Object.keys(TYPES).find((k) => TYPES[k][0] === m) || '' }
 
-/* Inti penyimpanan (dipakai halaman Uploader DAN endpoint API /api/upload): cek tipe, isi file, kuota, simpan ke KV + database.
+/* Inti penyimpanan (dipakai halaman Uploader DAN endpoint API /api/uploader/arvo): cek tipe, isi file, kuota, simpan ke KV + database.
  * ttl = detik (0 = permanen), sudah divalidasi pemanggil lewat ttlOf. Mengembalikan { ok:true, data } atau { ok:false, status, error, message }. */
 export const saveFile = async (c, uid, rawName, buf, ttl) => {
     const bad = (status, error, message) => ({ ok: false, status, error, message })
