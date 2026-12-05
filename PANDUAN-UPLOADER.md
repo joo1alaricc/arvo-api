@@ -23,6 +23,13 @@ curl -X POST "https://arvo-api.my.id/api/uploader/arvo?name=foto.jpg&expired=0" 
 # 3) Unggah ulang dari URL
 curl -X POST "https://arvo-api.my.id/api/uploader/arvo" -H "x-api-key: KEY_KAMU" -H "Content-Type: application/json" -d '{"url":"https://example.com/a.jpg","expired":"30d"}'
 
+### Cara tercepat: dari URL (GET)
+```
+https://arvo-api.my.id/api/uploader/arvo?apikey=KEY_KAMU&file=https://example.com/foto.jpg&expired=7d
+```
+Parameter: `apikey` (wajib), `file` (URL file, wajib), `expired` (opsional), `name` (opsional, kalau URL tidak berekstensi).
+Upload file langsung dari perangkat tetap lewat POST multipart (field `file`) di alamat yang sama.
+
 ## Catatan Sinkronisasi Endpoint
 - File endpoint WAJIB ada di `src/api/<kategori>/<slug>.js` supaya terdeteksi. Endpoint upload sekarang di `src/api/uploader/arvo.js`
   (sebelumnya `src/api/upload.js`, di luar folder kategori, jadi Sinkronisasi tidak pernah melihatnya).
