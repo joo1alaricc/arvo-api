@@ -54,8 +54,8 @@ const render = () => {
     b.disabled = true; note(m, 'Memverifikasi…')
     try {
       const r = await put('/tools/am/verify', { job_id: j.id, link: $('#lk').value.trim() }, 'POST')
-      saveJob(null); $('#jid').textContent = '—'; $('#lk').value = ''
-      note(m, r.message); return
+      if (r.queued || r.status === 'verify_queued') { note(m, r.message || 'Link diterima. Sistem sedang memproses verifikasi.') }   /* masih diproses: Job ID dipertahankan */
+      else { saveJob(null); $('#jid').textContent = '—'; $('#lk').value = ''; $('#b2').disabled = true; note(m, r.message); return }
     } catch (e) { note(m, e.message, 1) }
     b.disabled = false
   }
