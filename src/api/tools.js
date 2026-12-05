@@ -9,7 +9,7 @@ import { uploader } from './uploader.js'
  * Kunci layanan (CUPZ_API_KEY) hanya ada di server (wrangler secret), tidak pernah dikirim ke browser. */
 export const tools = new Hono()
 
-const CUPZ = 'https://alightmotion.cupzstore.web.id/api'
+const CUPZ = 'https://cupzalighmotion.cupzproject.my.id/api'
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/
 const body = (c) => c.req.json().catch(() => ({}))
 const out = (c, status, error, message) => c.json({ ok: false, error, message, status }, status)
@@ -68,7 +68,7 @@ const cupz = async (c, path, payload) => {
     if (!r.ok || j.ok !== true) {
         /* 401/403 dari upstream = masalah kunci kita, bukan salah user */
         if (r.status === 401 || r.status === 403) { console.error('[tools/am] upstream menolak kunci', r.status, j.message || j.error); return { err: out(c, 502, 'upstream_auth', 'Layanan aktivasi sedang bermasalah. Hubungi admin.') } }
-        return { err: out(c, r.status >= 400 && r.status < 500 ? 400 : 502, 'upstream_error', j.message || j.error || 'Permintaan gagal.') }
+        return { err: out(c, r.status >= 500 ? 502 : 400, 'upstream_error', j.message || j.error || 'Permintaan gagal.') }
     }
     return { j }
 }
@@ -79,7 +79,7 @@ tools.post('/am/generate', async (c) => {
     if (!EMAIL_RE.test(email)) return out(c, 400, 'bad_email', 'Email tidak valid.')
     const { j, err } = await cupz(c, '/generate', { email })
     if (err) return err
-    return c.json({ ok: true, job_id: j.job_id, message: j.message || 'Permintaan diterima. Periksa email masuk dan folder Spam.' })
+    return c.json({ ok: true, queued: !!j.queued, awaiting_verification: j.awaiting_verification !== false, job_id: j.job_id || j.job?.id || null, message: j.message || 'Permintaan diterima. Periksa email masuk dan folder Spam.' })
 })
 
 /* 2) Verifikasi magic link yang diterima di email */
@@ -90,7 +90,9 @@ tools.post('/am/verify', async (c) => {
     if (!u || u.protocol !== 'https:' || link.length > 4000) return out(c, 400, 'bad_link', 'Link verifikasi tidak valid.')
     const { j, err } = await cupz(c, '/generate-verify', { job_id, link })
     if (err) return err
-    return c.json({ ok: true, status: j.job?.status || 'completed', message: j.message || 'Verifikasi berhasil. Premium sudah aktif.' })
+    const status = String(j.job?.status || (j.queued ? 'verify_queued' : 'completed'))
+    const queued = !!j.queued || status === 'verify_queued'
+    return c.json({ ok: true, queued, status, message: j.message || (queued ? 'Link diterima. Sistem sedang memproses verifikasi.' : 'Verifikasi berhasil. Premium sudah aktif.') })
 })
 
 /* ================= Layanan SMM =================
