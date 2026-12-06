@@ -67,12 +67,6 @@ export class StoreDO extends DurableObject {
         this.sql.exec(`CREATE TABLE IF NOT EXISTS uploads(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, key TEXT UNIQUE, name TEXT, size INTEGER, mime TEXT, created_at INTEGER, expires_at INTEGER);
             CREATE INDEX IF NOT EXISTS uploads_u ON uploads(user_id,created_at);`)
         try { this.sql.exec('ALTER TABLE uploads ADD COLUMN expires_at INTEGER') } catch {}   /* kosong = permanen */
-        /* Temp Mail: alamat per user + pesan masuk (diisi handler email() lewat Email Routing). Lampiran hanya dicatat namanya. */
-        this.sql.exec(`CREATE TABLE IF NOT EXISTS mail_accounts(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, address TEXT UNIQUE COLLATE NOCASE, created_at INTEGER);
-            CREATE INDEX IF NOT EXISTS mail_accounts_u ON mail_accounts(user_id);
-            CREATE TABLE IF NOT EXISTS mail_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER, from_addr TEXT, from_hdr TEXT, subject TEXT, snippet TEXT,
-                body_text TEXT, body_html TEXT, attachments TEXT, size INTEGER, received_at INTEGER, seen INTEGER DEFAULT 0);
-            CREATE INDEX IF NOT EXISTS mail_messages_a ON mail_messages(account_id,received_at);`)
         /* DB lama bisa punya tabel orders dengan skema berbeda (CREATE IF NOT EXISTS tidak mengubahnya): lengkapi kolom yang kurang */
         this.ensureCols('orders', { user_id: 'INTEGER', plan: 'TEXT', days: 'INTEGER', amount: 'INTEGER', code: 'INTEGER', total: 'INTEGER', status: 'TEXT', ip: 'TEXT',
             created_at: 'INTEGER', expires_at: 'INTEGER', paid_at: 'INTEGER' },
@@ -1082,38 +1076,4 @@ export class StoreDO extends DurableObject {
     delUpload(id) { this.sql.exec('DELETE FROM uploads WHERE id=?', id); return { ok: true } }
     purgeUploads(now) { return this.sql.exec('DELETE FROM uploads WHERE expires_at IS NOT NULL AND expires_at<=?', now).rowsWritten }
 
-    /* ---- Temp Mail ---- */
-    mailTier(uid) { const u = this.q('SELECT * FROM users WHERE id=?', uid)[0]; const e = u ? this.ent(u, Date.now()) : null; return e ? e.tier : 'free' }
-    mailAccounts(uid) {
-        return this.q(`SELECT a.id,a.address,a.created_at,(SELECT COUNT(*) FROM mail_messages m WHERE m.account_id=a.id) messages,
-            (SELECT COUNT(*) FROM mail_messages m WHERE m.account_id=a.id AND m.seen=0) unread FROM mail_accounts a WHERE a.user_id=? ORDER BY a.id`, uid)
-    }
-    mailCreate(uid, address, max) {
-        if (this.q('SELECT COUNT(*) n FROM mail_accounts WHERE user_id=?', uid)[0].n >= max) return fail(429, 'mail_limit', `Batas ${max} alamat email tercapai. Hapus salah satu dulu.`)
-        if (this.q('SELECT 1 FROM mail_accounts WHERE address=?', address).length) return fail(409, 'mail_taken', 'Alamat sudah dipakai, pilih nama lain.')
-        const now = Date.now()
-        const id = this.sql.exec('INSERT INTO mail_accounts(user_id,address,created_at) VALUES(?,?,?) RETURNING id', uid, address, now).one().id
-        return { ok: true, id, address, created_at: now }
-    }
-    mailAccountByAddress(address) { return this.q('SELECT id,user_id FROM mail_accounts WHERE address=?', address)[0] || null }
-    mailOwned(uid, address) { return this.q('SELECT id,address FROM mail_accounts WHERE address=? AND user_id=?', address, uid)[0] || null }
-    mailAdd(accountId, m, keep) {
-        this.sql.exec('INSERT INTO mail_messages(account_id,from_addr,from_hdr,subject,snippet,body_text,body_html,attachments,size,received_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
-            accountId, m.fromAddr, m.fromHdr, m.subject, m.snippet, m.text, m.html, JSON.stringify(m.attachments || []), m.size, Date.now())
-        this.sql.exec('DELETE FROM mail_messages WHERE account_id=? AND id NOT IN (SELECT id FROM mail_messages WHERE account_id=? ORDER BY id DESC LIMIT ?)', accountId, accountId, keep)
-        return { ok: true }
-    }
-    mailInbox(accountId, limit, offset) {
-        return this.q('SELECT id,from_addr,from_hdr,subject,snippet,attachments,size,received_at,seen FROM mail_messages WHERE account_id=? ORDER BY id DESC LIMIT ? OFFSET ?', accountId, limit, offset)
-            .map((r) => ({ id: r.id, from: r.from_hdr || r.from_addr, from_address: r.from_addr, subject: r.subject, snippet: r.snippet, attachments: JSON.parse(r.attachments || '[]').length, size: r.size, received_at: r.received_at, seen: !!r.seen }))
-    }
-    mailRead(accountId, id) {
-        const r = this.q('SELECT * FROM mail_messages WHERE id=? AND account_id=?', id, accountId)[0]
-        if (!r) return null
-        this.sql.exec('UPDATE mail_messages SET seen=1 WHERE id=?', id)
-        return { id: r.id, from: r.from_hdr || r.from_addr, from_address: r.from_addr, subject: r.subject, text: r.body_text, html: r.body_html, attachments: JSON.parse(r.attachments || '[]'), size: r.size, received_at: r.received_at }
-    }
-    mailDelMessage(accountId, id) { return this.sql.exec('DELETE FROM mail_messages WHERE id=? AND account_id=?', id, accountId).rowsWritten > 0 }
-    mailDelAccount(accountId) { this.sql.exec('DELETE FROM mail_messages WHERE account_id=?', accountId); this.sql.exec('DELETE FROM mail_accounts WHERE id=?', accountId); return { ok: true } }
-    mailPurge(olderThan) { return this.sql.exec('DELETE FROM mail_messages WHERE received_at<?', olderThan).rowsWritten }
 }
