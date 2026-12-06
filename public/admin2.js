@@ -219,15 +219,32 @@ async function showDiff(item) {
 }
 
 V.deploy = async function () {
-  const [gh, runs] = await Promise.all([api('/admin/github'), api('/admin/deploy/runs').catch(() => ({ runs: [] }))])
+  const [gh, runs, bot] = await Promise.all([api('/admin/github'), api('/admin/deploy/runs').catch(() => ({ runs: [] })), api('/admin/deploy/bot-info').catch((e) => ({ configured: true, reachable: false, message: e.message }))])
   const ok = gh.configured && gh.reachable
   out().innerHTML = `<h1>Update web</h1>
     <div class="panel"><h3>Koneksi GitHub</h3>
       <p class="sub">${ok ? `Terhubung ke <b>${esc(gh.repo)}</b> (branch <span class="mono">${esc(gh.branch)}</span>)${gh.can_push ? '' : ' · <b class="err">token tidak punya izin tulis</b>'}` : gh.configured ? `<span class="err">${esc(gh.message || 'Repo tidak terjangkau')}</span>` : 'Belum dikonfigurasi. Isi <span class="mono">GITHUB_REPO</span> di wrangler.toml, lalu jalankan <span class="mono">wrangler secret put GITHUB_API</span> (token GitHub dengan izin Contents: Read and write), lalu deploy sekali manual.'}</p>
       ${runs.runs?.length ? `<div class="tw"><table>${runs.runs.map((r) => `<tr><td>${esc(r.title || r.name)}</td><td><span class="badge ${r.conclusion === 'success' ? 'online' : r.conclusion === 'failure' ? 'offline' : ''}">${esc(r.conclusion || r.status)}</span></td><td class="sub">${fmtDT(r.at)}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--blue)">buka</a></td></tr>`).join('')}</table></div>` : ''}</div>
+    <div class="panel"><h3>Script bot</h3>
+      <p class="sub">${bot.reachable ? `Repo <b>${esc(bot.repo)}</b> (branch <span class="mono">${esc(bot.branch)}</span>)${bot.commit ? ` · commit terakhir <span class="mono">${esc(bot.commit.sha)}</span> “${esc(bot.commit.message)}” (${fmtDT(bot.commit.at)})` : ''}` : bot.configured ? `<span class="err">${esc(bot.message || 'Repo bot tidak terjangkau')}</span>` : 'Belum dikonfigurasi. Isi <span class="mono">GITHUB_BOT_REPO</span> (format <span class="mono">pemilik/nama-repo</span>) di wrangler.toml, lalu deploy. Token <span class="mono">GITHUB_API</span> yang sama dipakai, jadi harus punya akses Contents: Read ke repo bot.'}</p>
+      <div class="row"><button class="btn go" id="botzip" ${bot.reachable ? '' : 'disabled'}>${ico('download')} Unduh ZIP terbaru</button></div><p class="msg" id="bzm"></p></div>
     <div class="panel"><h3>Unggah ZIP perubahan</h3>
       <p class="sub" style="font-size:12.5px">ZIP berisi struktur proyek (folder paling luar otomatis diabaikan). Dibandingkan dengan isi repo; kamu lihat dulu apa saja yang berubah. Eksekusi <b>satu file per commit</b>, dan file <b>main</b> (entry Worker) selalu terakhir supaya deploy hanya jalan setelah semua file siap.</p>
       <div class="row"><input type="file" id="zf" accept=".zip,application/zip" ${ok ? '' : 'disabled'}></div><p class="msg" id="zm"></p><div id="zp"></div></div>`
+  const bz = $('#botzip')
+  if (bz) bz.onclick = async () => {
+    const m = $('#bzm'); bz.disabled = true
+    try {
+      say(m, 'Mengambil ZIP dari GitHub…')
+      const r = await fetch('/api/admin/deploy/bot-zip', { credentials: 'same-origin', signal: AbortSignal.timeout(120000) })
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || 'Gagal mengunduh (' + r.status + ').') }
+      const name = (/filename="?([^";]+)"?/i.exec(r.headers.get('content-disposition') || '') || [])[1] || 'bot.zip'
+      const url = URL.createObjectURL(await r.blob()), a = document.createElement('a')
+      a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000)
+      say(m, 'Selesai: ' + name)
+    } catch (e) { say(m, e.name === 'TimeoutError' ? 'Timeout saat mengunduh ZIP.' : e.message, 1) }
+    bz.disabled = false
+  }
   if (!ok) return
   $('#zf').onchange = (e) => e.target.files[0] && planZip(e.target.files[0])
 }
