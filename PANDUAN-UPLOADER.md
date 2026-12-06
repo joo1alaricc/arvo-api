@@ -36,3 +36,15 @@ curl -X POST "https://arvo-api.my.id/api/uploader/arvo?apikey=KEY_KAMU" \
   (sebelumnya `src/api/upload.js`, di luar folder kategori, jadi Sinkronisasi tidak pernah melihatnya).
 - Alamat publiknya `POST /api/uploader/arvo` (kategori Uploader) (bukan /api/tools/upload: itu hanya untuk halaman Uploader yang login lewat sesi, sehingga request API key/multipart ke sana ditolak bad_type).
 - Sinkronisasi hanya mengubah `src/api/index.js` di GitHub. Endpoint baru aktif setelah deploy selesai.
+
+## Endpoint uploader ke host lain (aceimg, aisense, nekohime, picsurf, quax, top4top, videy)
+`POST /api/uploader/<host>`: kirim file langsung (multipart field `file`, atau body mentah dengan `?name=foto.jpg`), tanpa URL.
+Alur: file disimpan sementara di CDN Arvo (kedaluwarsa 1 menit, dihapus lagi begitu selesai) -> Dinz API mengunggah ke host tujuan -> link host tujuan dikembalikan.
+Butuh secret `DINZ_API`. Logika bersama ada di `src/utils/uploadProxy.js`; tiap host cuma satu file kecil di `src/api/uploader/<host>.js`.
+```
+curl -X POST "https://arvo-api.my.id/api/uploader/quax?apikey=KEY_KAMU" -F "file=@foto.jpg"
+{ "status": true, "author": "Arvo - Endpoint", "result": { "url": "https://qu.ax/xxxx", "filename": "foto.jpg", "size": 61563, "creator": "Dinz Store" }, "timestamp": "...", "response_time": "..." }
+```
+
+## Unduh ZIP script bot (Dashboard Admin > Update web)
+Isi `GITHUB_BOT_REPO = "pemilik/nama-repo"` (dan opsional `GITHUB_BOT_BRANCH`) di `wrangler.toml`, lalu deploy. Token secret `GITHUB_API` yang sama dipakai, jadi harus punya akses Contents: Read ke repo bot.
