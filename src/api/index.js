@@ -40,6 +40,7 @@ import { codesnapRoute as makerCodesnapRoute, codesnapHandler as makerCodesnapHa
 import { iqcRoute as makerIpqcRoute, iqcHandler as makerIpqcHandler } from './maker/ipqc.js'
 import { iqcV2Route as makerIpqcv2Route, iqcV2Handler as makerIpqcv2Handler } from './maker/ipqcv2.js'
 import { quickchatRoute as makerQcRoute, quickchatHandler as makerQcHandler } from './maker/qc.js'
+import { uploaderAceimgRoute, uploaderAceimgHandler } from './uploader/aceimg.js'
 
 /* Tambah endpoint bawaan baru cukup di sini: otomatis terdaftar, masuk /docs, dan tampil di dashboard admin. */
 const BUILTIN = [
@@ -81,6 +82,7 @@ const BUILTIN = [
     [makerIpqcRoute, makerIpqcHandler],
     [makerIpqcv2Route, makerIpqcv2Handler],
     [makerQcRoute, makerQcHandler],
+    [uploaderAceimgRoute, uploaderAceimgHandler],
 ]
 
 export const BUILTIN_PATHS = BUILTIN.map(([r]) => r.path)
