@@ -8,7 +8,7 @@ export const tempmail = new Hono()
 
 const RESERVED = new Set(['admin', 'administrator', 'root', 'postmaster', 'abuse', 'hostmaster', 'webmaster', 'support', 'noreply', 'no-reply', 'security', 'info', 'mail', 'arvo', 'staff', 'billing'])
 const NAME_RE = /^[a-z0-9](?:[a-z0-9._-]{1,28})[a-z0-9]$/
-export const mailDomain = (env) => String(env.MAIL_DOMAIN || 'mail.arvo-api.my.id').toLowerCase()
+export const mailDomain = (env) => String(env.MAIL_DOMAIN || 'cloud.arvo-api.my.id').toLowerCase()
 const maxFor = (env, tier) => Math.max(1, parseInt(tier === 'vip' ? env.MAIL_MAX_VIP : tier === 'premium' ? env.MAIL_MAX_PREMIUM : env.MAIL_MAX_FREE, 10) || (tier === 'vip' ? 30 : tier === 'premium' ? 10 : 3))
 const rnd = (n) => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(n))].map((x) => a[x % a.length]).join('') }
 const out = (c, status, error, message) => c.json({ ok: false, error, message, status }, status)
