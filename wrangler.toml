@@ -37,7 +37,7 @@ GITHUB_REPO = "joo1alaricc/arvo-api"
 GITHUB_BRANCH = "main"
 # Repo script bot (untuk tombol "Unduh ZIP bot" di Dashboard Admin > Update web). Format "pemilik/nama-repo". Kosong = tombol nonaktif.
 # Token GITHUB_API yang sama dipakai, jadi harus punya akses Contents: Read ke repo ini. Branch kosong = branch bawaan repo.
-GITHUB_BOT_REPO = ""
+GITHUB_BOT_REPO = "joo1alaricc/arvo-api"
 GITHUB_BOT_BRANCH = ""
 # IP owner (pisah koma): tanpa limit + akses panel admin. Isi IP publik kamu!
 OWNER_IPS = "103.150.16.3,2400:9800:265:7f87:18e8:67d6:e897:74ad,2400:9800:20c:c155:18e8:8704:c378:90cc"
