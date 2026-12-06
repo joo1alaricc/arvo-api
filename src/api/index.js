@@ -47,6 +47,10 @@ import { uploaderPicsurfRoute, uploaderPicsurfHandler } from './uploader/picsurf
 import { uploaderQuaxRoute, uploaderQuaxHandler } from './uploader/quax.js'
 import { uploaderTop4topRoute, uploaderTop4topHandler } from './uploader/top4top.js'
 import { uploaderVideyRoute, uploaderVideyHandler } from './uploader/videy.js'
+import { simiRoute as aiSimiRoute, simiHandler as aiSimiHandler } from './ai/simi.js'
+import { asyntaiRoute as aiAsyntaiRoute, asyntaiHandler as aiAsyntaiHandler } from './ai/asyntai.js'
+import { upscaleRoute as aiUpscaleRoute, upscaleHandler as aiUpscaleHandler } from './ai/upscale.js'
+import { upscale2Route as aiUpscale2Route, upscale2Handler as aiUpscale2Handler } from './ai/upscale2.js'
 
 /* Tambah endpoint bawaan baru cukup di sini: otomatis terdaftar, masuk /docs, dan tampil di dashboard admin. */
 const BUILTIN = [
@@ -95,6 +99,10 @@ const BUILTIN = [
     [uploaderQuaxRoute, uploaderQuaxHandler],
     [uploaderTop4topRoute, uploaderTop4topHandler],
     [uploaderVideyRoute, uploaderVideyHandler],
+    [aiSimiRoute, aiSimiHandler],
+    [aiAsyntaiRoute, aiAsyntaiHandler],
+    [aiUpscaleRoute, aiUpscaleHandler],
+    [aiUpscale2Route, aiUpscale2Handler],
 ]
 
 export const BUILTIN_PATHS = BUILTIN.map(([r]) => r.path)
