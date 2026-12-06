@@ -1,4 +1,6 @@
-import { setUpstreamUA } from './utils/upstream.js'   /* harus paling atas: memasang User-Agent browser untuk semua fetch keluar */
+import { setUpstreamUA } from './utils/upstream.js'
+import { parseMime } from './utils/mime.js'
+import { mailDomain } from './api/tempmail/mail.js'   /* harus paling atas: memasang User-Agent browser untuk semua fetch keluar */
 import { OpenAPIHono } from '@hono/zod-openapi'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
@@ -225,9 +227,25 @@ export default {
         if (request.headers.get('upgrade') === 'websocket' && PTERO_WS_RE.test(new URL(request.url).pathname)) return pteroWs(request, env)
         return app.fetch(request, env, ctx)
     },
+    /* Temp Mail: Email Routing (catch-all > Worker ini) memanggil handler ini untuk setiap email masuk ke @MAIL_DOMAIN. Hanya menerima; tidak mengirim. */
+    async email(message, env, ctx) {
+        const MAX = 1024 * 1024   /* email > 1 MB ditolak (lampiran besar tidak disimpan) */
+        const dom = mailDomain(env), to = String(message.to || '').toLowerCase().replace(/\+[^@]*@/, '@')
+        if (!to.endsWith('@' + dom)) { message.setReject('550 5.1.1 Address not found'); return }
+        const s = env.STORE.get(env.STORE.idFromName('main'))
+        const acc = await s.mailAccountByAddress(to)
+        if (!acc) { message.setReject('550 5.1.1 Address not found'); return }
+        if (message.rawSize > MAX) { message.setReject('552 5.3.4 Message too large'); return }
+        const raw = await new Response(message.raw).arrayBuffer()
+        let p; try { p = parseMime(raw) } catch { p = { from: '', subject: '', text: '', html: '', attachments: [], snippet: '' } }
+        const cut = (v, n) => (v && v.length > n ? v.slice(0, n) : v || '')
+        await s.mailAdd(acc.id, { fromAddr: String(message.from || '').toLowerCase().slice(0, 200), fromHdr: cut(p.from, 300), subject: cut(p.subject, 300) || '(tanpa subjek)', snippet: p.snippet,
+            text: cut(p.text, 200000), html: cut(p.html, 400000), attachments: p.attachments.slice(0, 20), size: raw.byteLength }, parseInt(env.MAIL_KEEP, 10) || 50)
+    },
     /* Cron (wrangler.toml > triggers): suspend server yang habis masa aktif, hapus setelah masa tenggang, ulangi pembuatan yang gagal. */
     async scheduled(event, env, ctx) {
         ctx.waitUntil(env.STORE.get(env.STORE.idFromName('main')).purgeUploads(Date.now()).catch((e) => console.error('[uploads] purge gagal', e)))   /* bersihkan metadata upload yang sudah kedaluwarsa (file di KV terhapus otomatis) */
+        ctx.waitUntil(env.STORE.get(env.STORE.idFromName('main')).mailPurge(Date.now() - (parseInt(env.MAIL_TTL_HOURS, 10) || 72) * 3600000).catch((e) => console.error('[mail] purge gagal', e)))   /* hapus pesan temp mail yang kedaluwarsa */
         ctx.waitUntil(pteroSweep(env).then((r) => console.log('[ptero] sweep', JSON.stringify(r))).catch((e) => console.error('[ptero] sweep gagal', e)))
     },
 }
