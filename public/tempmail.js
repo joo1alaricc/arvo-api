@@ -4,7 +4,7 @@ const st = document.createElement('style')
 st.textContent = `.up{max-width:600px}.up h1{font-size:19px;margin:0 0 2px}.up>.sub{font-size:12.5px;line-height:1.45;margin:0 0 12px}.up .card{margin-bottom:10px}.up .card-h{padding:10px 12px;font-size:13px}.up .card-b{padding:11px 12px}.up .opt{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:12.5px}.up .opt input{flex:1;min-width:0;padding:8px 9px}.up .opt .at{color:var(--mut);font-size:12px;white-space:nowrap}.up .msg{margin:8px 0 0;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}.up .msg:empty{display:none}.up .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(127,127,127,.18)}.up .row:first-child{border-top:0}.up .inf{min-width:0;flex:1}.up .inf b{display:block;font-size:13px;overflow-wrap:anywhere}.up .inf small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}.up .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.up .btn.sm{padding:6px 10px;font-size:12px}.up .mrow{cursor:pointer}.up .mrow.un b{font-weight:800}.up .mrow.un b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);margin-right:6px}.up .snip{color:var(--mut);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up pre.body{white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.5 inherit;margin:8px 0 0;max-height:420px;overflow:auto}.up iframe{width:100%;height:420px;border:1px solid rgba(127,127,127,.3);border-radius:8px;background:#fff;margin-top:8px}.up .tabs{display:flex;gap:6px;margin-top:8px}.up .mono{font-family:'JetBrains Mono',monospace;font-size:12px}`
 document.head.append(st)
 
-let S = { domain: '', limit: 0, used: 0, ttl: 72, accounts: [] }, cur = ''
+let S = { domain: '', limit: 0, used: 0, ttl_hours: 72, accounts: [] }, cur = ''
 const ago = (t) => {
   const s = Math.max(0, Math.floor((Date.now() - new Date(t)) / 1000))
   return s < 60 ? 'baru saja' : s < 3600 ? Math.round(s / 60) + ' menit lalu' : s < 86400 ? Math.round(s / 3600) + ' jam lalu' : Math.round(s / 86400) + ' hari lalu'
@@ -32,7 +32,7 @@ const loadAccounts = async () => {
   try {
     S = await api('/tools/tempmail/accounts')
     $('#dom').textContent = '@' + S.domain
-    $('#lim').textContent = `${S.used}/${S.limit} alamat dipakai · pesan dihapus otomatis setelah ${S.ttl} jam · hanya menerima email.`
+    $('#lim').textContent = `${S.used}/${S.limit} alamat dipakai · pesan dihapus otomatis setelah ${S.ttl_hours} jam · hanya menerima email.`
     box.innerHTML = S.accounts.length ? S.accounts.map((a) => `<div class="row"><div class="inf"><b class="mono">${esc(a.address)}</b><small>${a.messages} pesan${a.unread ? ` · ${a.unread} baru` : ''} · dibuat ${esc(ago(a.created_at))}</small></div>
       <div class="acts"><button class="btn sm" data-o="${esc(a.address)}">Buka</button><button class="btn sm" data-c="${esc(a.address)}">Salin</button><button class="btn sm" data-da="${esc(a.address)}">Hapus</button></div></div>`).join('')
       : '<p class="sub" style="margin:0">Belum ada alamat. Buat satu di atas.</p>'
