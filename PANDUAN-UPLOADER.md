@@ -43,8 +43,14 @@ Alur: file disimpan sementara di CDN Arvo (kedaluwarsa 1 menit, dihapus lagi beg
 Butuh secret `DINZ_API`. Logika bersama ada di `src/utils/uploadProxy.js`; tiap host cuma satu file kecil di `src/api/uploader/<host>.js`.
 ```
 curl -X POST "https://arvo-api.my.id/api/uploader/quax?apikey=KEY_KAMU" -F "file=@foto.jpg"
-{ "status": true, "author": "Arvo - Endpoint", "result": { "url": "https://qu.ax/xxxx", "filename": "foto.jpg", "size": 61563, "creator": "Dinz Store" }, "timestamp": "...", "response_time": "..." }
+{ "status": true, "author": "Arvo - Endpoint", "result": { "url": "https://qu.ax/xxxx", "filename": "foto.jpg", "size": 61563 }, "timestamp": "...", "response_time": "..." }
 ```
 
 ## Unduh ZIP script bot (Dashboard Admin > Update web)
 Isi `GITHUB_BOT_REPO = "pemilik/nama-repo"` (dan opsional `GITHUB_BOT_BRANCH`) di `wrangler.toml`, lalu deploy. Token secret `GITHUB_API` yang sama dipakai, jadi harus punya akses Contents: Read ke repo bot.
+
+## Endpoint khusus owner (mis. /api/stats, /api/ping)
+Bisa dipanggil dengan: access key admin, API key milik akun super admin (email terverifikasi di ADMIN_EMAILS), atau cookie sesi login super admin (buka langsung di browser / tombol Tes di dashboard). IP owner saja dan API key user biasa tetap dapat 404.
+
+## Endpoint AI baru (butuh secret DINZ_API)
+`GET /api/ai/simi?text=`, `/api/ai/asyntai?prompt=`, `/api/ai/upscale?url=&scale=2|4|6` (default 2, hasil langsung gambar), `/api/ai/upscale2?url=` (hasil JSON `result.url`, link sementara).
