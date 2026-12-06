@@ -231,10 +231,11 @@ export default {
     async email(message, env, ctx) {
         const MAX = 1024 * 1024   /* email > 1 MB ditolak (lampiran besar tidak disimpan) */
         const dom = mailDomain(env), to = String(message.to || '').toLowerCase().replace(/\+[^@]*@/, '@')
-        if (!to.endsWith('@' + dom)) { message.setReject('550 5.1.1 Address not found'); return }
+        console.log('[mail] masuk', to, 'dari', message.from, 'MAIL_DOMAIN', dom)
+        if (!to.endsWith('@' + dom)) { console.log('[mail] ditolak: domain tidak cocok dengan MAIL_DOMAIN'); message.setReject('550 5.1.1 Address not found'); return }
         const s = env.STORE.get(env.STORE.idFromName('main'))
         const acc = await s.mailAccountByAddress(to)
-        if (!acc) { message.setReject('550 5.1.1 Address not found'); return }
+        if (!acc) { console.log('[mail] ditolak: alamat belum dibuat', to); message.setReject('550 5.1.1 Address not found'); return }
         if (message.rawSize > MAX) { message.setReject('552 5.3.4 Message too large'); return }
         const raw = await new Response(message.raw).arrayBuffer()
         let p; try { p = parseMime(raw) } catch { p = { from: '', subject: '', text: '', html: '', attachments: [], snippet: '' } }
