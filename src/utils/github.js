@@ -90,5 +90,38 @@ export const ghRuns = async (env) => {
     return { ok: true, runs: (data.workflow_runs || []).map((r) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, title: r.display_title, url: r.html_url, at: r.created_at })) }
 }
 
+/* ---------- Zip script bot (repo terpisah dari repo web) ----------
+ * Repo dari var GITHUB_BOT_REPO ("owner/repo"), branch dari GITHUB_BOT_BRANCH (kosong = branch bawaan repo). Token memakai GITHUB_API yang sama
+ * (harus punya akses Contents: Read ke repo bot). */
+export const ghBotCfg = (env) => ({ repo: String(env.GITHUB_BOT_REPO || '').trim(), branch: String(env.GITHUB_BOT_BRANCH || '').trim() })
+export const ghBotReady = (env) => !!ghCfg(env).token && /^[\w.-]+\/[\w.-]+$/.test(ghBotCfg(env).repo)
+
+export const ghBotInfo = async (env) => {
+    const c = ghBotCfg(env)
+    if (!ghBotReady(env)) return { ok: true, configured: false, repo: c.repo || null, has_token: !!ghCfg(env).token }
+    const { res, data } = await call(env, `/repos/${c.repo}`)
+    if (!res.ok) return { ok: true, configured: true, reachable: false, repo: c.repo, message: errOf(res, data).message }
+    const branch = c.branch || data.default_branch || 'main'
+    const cm = await call(env, `/repos/${c.repo}/commits/${encodeURIComponent(branch)}`)
+    return {
+        ok: true, configured: true, reachable: true, repo: c.repo, branch, private: !!data.private,
+        commit: cm.res.ok ? { sha: String(cm.data.sha || '').slice(0, 7), message: String(cm.data.commit?.message || '').split('\n')[0].slice(0, 120), at: cm.data.commit?.committer?.date || null } : null,
+    }
+}
+
+/* Mengembalikan { ok:true, res, filename } dengan res.body berupa aliran zip (tidak dimuat ke memori). */
+export const ghBotZip = async (env) => {
+    if (!ghBotReady(env)) return fail(503, 'bot_repo_off', 'Repo bot belum dikonfigurasi. Isi GITHUB_BOT_REPO (owner/repo) di wrangler.toml dan pastikan secret GITHUB_API ada.')
+    const c = ghBotCfg(env), { token } = ghCfg(env)
+    const res = await fetch(`${API}/repos/${c.repo}/zipball${c.branch ? '/' + encodeURIComponent(c.branch) : ''}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'arvo-admin' },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(60000),
+    })
+    if (!res.ok) { const data = await res.json().catch(() => ({})); return errOf(res, data) }
+    const stamp = new Date().toISOString().slice(0, 10)
+    return { ok: true, res, filename: `${c.repo.split('/')[1]}${c.branch ? '-' + c.branch.replace(/[^\w.-]+/g, '_') : ''}-${stamp}.zip` }
+}
+
 export const b64ToText = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)))
 export const textToB64 = (s) => { const u = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(bin) }
