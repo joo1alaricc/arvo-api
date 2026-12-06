@@ -72,6 +72,19 @@ export const meter = async (c, { path, access = 'free' }) => {
     const apiKey = (c.req.header('x-api-key') || c.req.query('apikey') || c.req.header('x-access-key') || c.req.query('accesskey') || '').trim()
     const flagTier = () => (c.env.STORE ? storeOf(c).flag(null, ip, path, 'tier', Date.now()).catch(() => {}) : null)
 
+    /* tanpa key tapi sedang login (cookie sesi) sebagai super admin: diperlakukan seperti owner (tombol Tes di dashboard admin, buka /api/stats di browser) */
+    if (!apiKey && c.env.STORE) {
+        try {
+            const { currentUser } = await import('./session.js')
+            const u = await currentUser(c)
+            if (u && (await storeOf(c).adminLevel(u.id)) === 'super') {
+                c.header('X-RateLimit-Limit', 'UNLIMITED'); c.header('X-RateLimit-Remaining', 'UNLIMITED')
+                c.set('account', { plan: 'owner', name: 'Owner', premium: true, vip: true })
+                return null
+            }
+        } catch (e) { console.error('[Meter] sesi admin:', e) }
+    }
+
     /* tanpa key: endpoint berbayar/owner pura-pura tidak ada (404, dicatat); endpoint gratis minta key (401) */
     if (!apiKey) {
         if (NEED_RANK[access] > 0) { await flagTier(); return hidden(c) }
@@ -87,8 +100,16 @@ export const meter = async (c, { path, access = 'free' }) => {
         return null
     }
 
-    /* endpoint khusus owner: hanya access key. API key biasa (dan IP owner) tidak cukup. */
+    /* endpoint khusus owner: access key, atau API key milik akun super admin (email terverifikasi di ADMIN_EMAILS).
+     * API key biasa dan IP owner saja tidak cukup. */
     if (access === 'owner') {
+        const uid = await storeOf(c).uidByKey(apiKey).catch(() => 0)
+        const level = uid ? await storeOf(c).adminLevel(uid).catch(() => null) : null
+        if (level === 'super') {
+            c.header('X-RateLimit-Limit', 'UNLIMITED'); c.header('X-RateLimit-Remaining', 'UNLIMITED')
+            c.set('account', { plan: 'owner', name: 'Owner', premium: true, vip: true })
+            return null
+        }
         await storeOf(c).flag(null, ip, path, 'tier', Date.now()).catch(() => {})
         return hidden(c)
     }
