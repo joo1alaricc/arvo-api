@@ -1,11 +1,11 @@
 # Temp Mail (terima email)
 
-Halaman **Tools › Temp Mail** (`/tempmail`, ada di menu Tools bersama Uploader, Aktivasi AM, dll). Pengguna yang sudah login bisa membuat alamat `nama@mail.arvo-api.my.id` yang MENERIMA email dari siapa pun (Gmail, Outlook, dst). Tidak ada fitur kirim email. Ini fitur dashboard, bukan endpoint API publik (tidak muncul di daftar endpoint/playground dan tidak pakai API key).
+Halaman **Tools › Temp Mail** (`/tempmail`, ada di menu Tools bersama Uploader, Aktivasi AM, dll). Pengguna yang sudah login bisa membuat alamat `nama@cloud.arvo-api.my.id` yang MENERIMA email dari siapa pun (Gmail, Outlook, dst). Tidak ada fitur kirim email. Ini fitur dashboard, bukan endpoint API publik (tidak muncul di daftar endpoint/playground dan tidak pakai API key).
 
 ## Setup sekali (Cloudflare Dashboard)
 1. Domain `arvo-api.my.id` harus ada di Cloudflare (sudah, karena Worker dipasang di sana).
-2. **Email > Email Routing** > aktifkan. Buka **Settings > Subdomains** (Add subdomain) > tambah `mail`. Cloudflare membuat record MX/SPF untuk `mail.arvo-api.my.id`.
-3. **Routing rules > Catch-all address** (untuk subdomain `mail`) > Action: **Send to a Worker** > pilih Worker `arvo-api` > Save, lalu aktifkan.
+2. **Email > Email Routing** > aktifkan. Buka **Settings > Subdomains** (Add subdomain) > tambah `cloud`. Cloudflare membuat record MX/SPF untuk `cloud.arvo-api.my.id`.
+3. **Routing rules > Catch-all address** (untuk subdomain `cloud`) > Action: **Send to a Worker** > pilih Worker `arvo-api` > Save, lalu aktifkan.
 4. Kalau mau domain lain, ubah `MAIL_DOMAIN` di wrangler.toml (harus domain/subdomain yang Email Routing-nya aktif) lalu `npm run deploy`.
 
 Email ke alamat yang belum dibuat user otomatis ditolak (550), jadi tidak ada sampah masuk.
