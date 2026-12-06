@@ -45,7 +45,7 @@ export const createUploadProxy = ({ slug, label, upstream }) => {
                         schema: z.object({
                             status: z.boolean(),
                             author: z.string(),
-                            result: z.object({ url: z.string().url(), filename: z.string(), size: z.number(), creator: z.string() }),
+                            result: z.object({ url: z.string().url(), filename: z.string(), size: z.number() }),
                             timestamp: z.string(),
                             response_time: z.string(),
                         }),
@@ -136,7 +136,7 @@ export const createUploadProxy = ({ slug, label, upstream }) => {
             return c.json({
                 status: true,
                 author: AUTHOR,
-                result: { url: d.url, filename: d.filename ?? name, size: Number(d.size) || buf.byteLength, creator: data.creator ?? 'Dinz Store' },
+                result: { url: d.url, filename: d.filename ?? name, size: Number(d.size) || buf.byteLength },
                 timestamp: new Date().toISOString(),
                 response_time: `${Date.now() - start}ms`,
             }, 200)
