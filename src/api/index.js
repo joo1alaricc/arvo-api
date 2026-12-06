@@ -41,6 +41,12 @@ import { iqcRoute as makerIpqcRoute, iqcHandler as makerIpqcHandler } from './ma
 import { iqcV2Route as makerIpqcv2Route, iqcV2Handler as makerIpqcv2Handler } from './maker/ipqcv2.js'
 import { quickchatRoute as makerQcRoute, quickchatHandler as makerQcHandler } from './maker/qc.js'
 import { uploaderAceimgRoute, uploaderAceimgHandler } from './uploader/aceimg.js'
+import { uploaderAisenseRoute, uploaderAisenseHandler } from './uploader/aisense.js'
+import { uploaderNekohimeRoute, uploaderNekohimeHandler } from './uploader/nekohime.js'
+import { uploaderPicsurfRoute, uploaderPicsurfHandler } from './uploader/picsurf.js'
+import { uploaderQuaxRoute, uploaderQuaxHandler } from './uploader/quax.js'
+import { uploaderTop4topRoute, uploaderTop4topHandler } from './uploader/top4top.js'
+import { uploaderVideyRoute, uploaderVideyHandler } from './uploader/videy.js'
 
 /* Tambah endpoint bawaan baru cukup di sini: otomatis terdaftar, masuk /docs, dan tampil di dashboard admin. */
 const BUILTIN = [
@@ -83,6 +89,12 @@ const BUILTIN = [
     [makerIpqcv2Route, makerIpqcv2Handler],
     [makerQcRoute, makerQcHandler],
     [uploaderAceimgRoute, uploaderAceimgHandler],
+    [uploaderAisenseRoute, uploaderAisenseHandler],
+    [uploaderNekohimeRoute, uploaderNekohimeHandler],
+    [uploaderPicsurfRoute, uploaderPicsurfHandler],
+    [uploaderQuaxRoute, uploaderQuaxHandler],
+    [uploaderTop4topRoute, uploaderTop4topHandler],
+    [uploaderVideyRoute, uploaderVideyHandler],
 ]
 
 export const BUILTIN_PATHS = BUILTIN.map(([r]) => r.path)
