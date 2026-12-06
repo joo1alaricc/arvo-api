@@ -4,7 +4,6 @@ import { services } from '../utils/services.js'
 import { loadCfg, btzCreate, btzCancel, btzQr, httpsOnly, settleBtzDeposit } from '../utils/btzpay.js'
 import { ptero } from './pterodactyl.js'
 import { uploader } from './uploader.js'
-import { tempmail } from './tempmail/mail.js'
 
 /* Tools: fitur tambahan khusus member berbayar. Saat ini: Aktivasi AM (/api/tools/am/*).
  * Kunci layanan (CUPZ_API_KEY) hanya ada di server (wrangler secret), tidak pernah dikirim ke browser. */
@@ -600,6 +599,3 @@ tools.post('/netflix-token/generate', async (c) => {
 tools.use('/upload', adminOrPlan(1))
 tools.use('/upload/*', adminOrPlan(1))
 tools.route('/upload', uploader)
-
-/* Temp Mail: semua pengguna yang login (jumlah alamat dibatasi per paket, lihat tempmail/mail.js). */
-tools.route('/tempmail', tempmail)
