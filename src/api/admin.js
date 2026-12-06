@@ -7,7 +7,7 @@ import { getOverrides, refreshOverrides } from '../utils/overrides.js'
 import { bustCatalog } from '../utils/catalogCache.js'
 import { PLANS, loadPteroCfg, cleanCfg as cleanPteroCfg, publicCfg as publicPteroCfg, cfgReady, testConnection, settlePteroOrder, suspendServer, unsuspendServer, deleteServer } from '../utils/pterodactyl.js'
 import { BUILTIN_PATHS, builtinInfo } from './index.js'
-import { ghStatus, ghTree, ghGet, ghPut, ghDelete, ghRuns, safePath, b64ToText, textToB64 } from '../utils/github.js'
+import { ghStatus, ghTree, ghGet, ghPut, ghDelete, ghRuns, ghBotInfo, ghBotZip, safePath, b64ToText, textToB64 } from '../utils/github.js'
 import { analyze, build, readBack, patchIndex, syncIndex, exportPairs, SYNC_FILE_RE, exportNames, slugFrom, EXAMPLE, STRUCTURE_HELP } from '../utils/endpointGen.js'
 import { makeQris, qrisInfo } from '../utils/payment.js'
 import { loadCfg, cleanCfg, secretsStatus, btzCreate, btzStatus, btzCancel, btzSimulate, btzQr, httpsOnly, base } from '../utils/btzpay.js'
@@ -236,6 +236,13 @@ admin.post('/pay/sandbox/cancel', async (c) => {
 admin.get('/github', async (c) => send(c, await ghStatus(c.env)))
 admin.get('/deploy/runs', async (c) => send(c, await ghRuns(c.env)))
 admin.get('/deploy/tree', async (c) => send(c, await ghTree(c.env)))
+/* Zip terbaru script bot dari GitHub (repo bot: GITHUB_BOT_REPO). Hanya super admin (/deploy/* sudah superOnly). */
+admin.get('/deploy/bot-info', async (c) => send(c, await ghBotInfo(c.env)))
+admin.get('/deploy/bot-zip', async (c) => {
+    const r = await ghBotZip(c.env)
+    if (r.ok === false) return send(c, r)
+    return new Response(r.res.body, { status: 200, headers: { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${r.filename}"`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } })
+})
 admin.get('/deploy/file', async (c) => {
     const path = safePath(c.req.query('path')); if (!path) return send(c, fail(400, 'bad_path', 'Path tidak valid.'))
     return send(c, await ghGet(c.env, path))
