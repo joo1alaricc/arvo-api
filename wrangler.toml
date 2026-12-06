@@ -45,7 +45,7 @@ UPLOAD_MAX_MB = "25"      # maks ukuran per file (batas KV: 25 MB)
 UPLOAD_MAX_FILES = "200"  # maks jumlah file aktif per user
 UPLOAD_MAX_TOTAL_MB = "200"  # maks total ukuran file aktif per user (KV gratis total 1 GB untuk semua user)
 # Temp Mail (terima email): domain harus punya Email Routing aktif dengan catch-all > Worker ini (lihat PANDUAN-TEMPMAIL.md)
-MAIL_DOMAIN = "mail.arvo-api.my.id"
+MAIL_DOMAIN = "cloud.arvo-api.my.id"
 MAIL_MAX_FREE = "3"       # maks alamat per user free
 MAIL_MAX_PREMIUM = "10"
 MAIL_MAX_VIP = "30"
