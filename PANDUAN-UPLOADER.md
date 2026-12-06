@@ -1,4 +1,4 @@
-# Konfigurasi Uploader (Cloudflare KV, tanpa kartu)b
+# Konfigurasi Uploader (Cloudflare KV, tanpa kartu)
 
 1. Buat namespace KV:  `npx wrangler login` lalu `npx wrangler kv namespace create UPLOADS`
    (atau dashboard: Storage & databases > KV > Create Instance, nama UPLOADS). Salin `id` yang muncul.
