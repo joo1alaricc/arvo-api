@@ -1,0 +1,37 @@
+/* liquid-lens.css — lensa kaca bening yang mengikuti jari di sidebar, menu profil & dropdown (seperti tab bar di video).
+   Tanpa blur tambahan, tanpa cahaya menyapu, tanpa pelangi di sekeliling bar. Pelangi (dispersi RGB) HANYA di tepi lensa. */
+
+/* dropdown: resep kaca bening yang sama dengan sidebar (tanpa blur 30px / saturate 2.2) */
+html:root:root .sel-m{
+  background:var(--lq-clear-tint)!important;
+  -webkit-backdrop-filter:var(--lq-clear-fx)!important;backdrop-filter:var(--lq-clear-fx)!important;
+  border:0!important;
+  box-shadow:var(--lq-edge),0 26px 60px -26px rgba(2,6,18,.7)!important}
+html.lg-refract:root:root .sel-m{
+  -webkit-backdrop-filter:none!important;backdrop-filter:var(--lg-filter,none) var(--lq-clear-fx)!important}
+
+/* lensa */
+html:root:root .lq-lens{z-index:7;border-radius:22px;--lg-blur:0px;
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.015));
+  box-shadow:
+    inset 1.5px 1.5px 2px -1px rgba(255,255,255,.75),
+    inset -1.5px -1.5px 2px -1px rgba(255,255,255,.4),
+    inset 0 -7px 9px -7px rgba(120,170,255,.65),
+    inset 0 5px 8px -6px rgba(255,255,255,.45),
+    0 14px 28px -14px rgba(2,6,18,.6)}
+html:root:root .lq-lens.press{scale:1.05}
+/* tepi pelangi di lensa saja: biru → hijau → kuning → merah, paling kuat di bawah & sudut */
+html:root:root .lq-lens::after{
+  background:conic-gradient(from 90deg at 50% 50%,
+    rgba(255,255,255,.7) 0deg,
+    rgba(90,150,255,.85) 40deg,
+    rgba(90,255,200,.6) 75deg,
+    rgba(255,230,110,.75) 110deg,
+    rgba(255,100,130,.85) 150deg,
+    rgba(255,255,255,.2) 200deg,
+    rgba(255,255,255,.75) 250deg,
+    rgba(170,110,255,.7) 300deg,
+    rgba(255,255,255,.7) 360deg);
+  padding:1.5px}
+html:root:root[data-theme=light] .lq-lens{background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.12))}
+@media(prefers-reduced-motion:reduce){html:root:root .lq-lens{transition-duration:.01s!important}}
