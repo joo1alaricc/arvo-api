@@ -7,7 +7,7 @@ import { getOverrides, refreshOverrides } from '../utils/overrides.js'
 import { bustCatalog } from '../utils/catalogCache.js'
 import { PLANS, loadPteroCfg, cleanCfg as cleanPteroCfg, publicCfg as publicPteroCfg, cfgReady, testConnection, settlePteroOrder, suspendServer, unsuspendServer, deleteServer } from '../utils/pterodactyl.js'
 import { BUILTIN_PATHS, builtinInfo } from './index.js'
-import { ghStatus, ghTree, ghGet, ghPut, ghDelete, ghRuns, ghBotInfo, ghBotZip, safePath, b64ToText, textToB64 } from '../utils/github.js'
+import { ghStatus, ghTree, ghGet, ghPut, ghDelete, ghRuns, ghBotInfo, ghBotZip, ghBlob, ghCommit, safePath, b64ToText, textToB64 } from '../utils/github.js'
 import { analyze, build, readBack, patchIndex, syncIndex, exportPairs, SYNC_FILE_RE, exportNames, slugFrom, EXAMPLE, STRUCTURE_HELP } from '../utils/endpointGen.js'
 import { makeQris, qrisInfo } from '../utils/payment.js'
 import { loadCfg, cleanCfg, secretsStatus, btzCreate, btzStatus, btzCancel, btzSimulate, btzQr, httpsOnly, base } from '../utils/btzpay.js'
@@ -253,6 +253,27 @@ admin.post('/deploy/file', async (c) => {
     if (typeof b.content !== 'string' || !/^[A-Za-z0-9+/]*=*$/.test(b.content)) return send(c, fail(400, 'bad_content', 'Isi file harus base64.'))
     if (b.content.length > 30 * 1024 * 1024) return send(c, fail(413, 'too_big', 'File terlalu besar (maks ~22 MB).'))
     return send(c, await ghPut(c.env, path, b.content, `${who(c)} ${b.message || 'update ' + path}`))
+})
+/* Update web satu commit: (1) /deploy/blob per file, (2) /deploy/commit sekali untuk semua. */
+admin.post('/deploy/blob', async (c) => {
+    const b = await body(c)
+    if (typeof b.content !== 'string' || !/^[A-Za-z0-9+/]*=*$/.test(b.content)) return send(c, fail(400, 'bad_content', 'Isi file harus base64.'))
+    if (b.content.length > 30 * 1024 * 1024) return send(c, fail(413, 'too_big', 'File terlalu besar (maks ~22 MB).'))
+    return send(c, await ghBlob(c.env, b.content))
+})
+admin.post('/deploy/commit', async (c) => {
+    const b = await body(c), files = [], deletes = []
+    for (const f of Array.isArray(b.files) ? b.files : []) {
+        const path = safePath(f?.path)
+        if (!path || !/^[0-9a-f]{40}$/.test(String(f?.sha || ''))) return send(c, fail(400, 'bad_entry', 'Entri file tidak valid: ' + String(f?.path || '')))
+        files.push({ path, sha: f.sha })
+    }
+    for (const d of Array.isArray(b.deletes) ? b.deletes : []) {
+        const path = safePath(d); if (!path) return send(c, fail(400, 'bad_path', 'Path hapus tidak valid: ' + String(d)))
+        deletes.push(path)
+    }
+    if (files.length + deletes.length > 2000) return send(c, fail(413, 'too_many', 'Terlalu banyak file dalam satu commit.'))
+    return send(c, await ghCommit(c.env, { message: `${who(c)} ${String(b.message || 'update web').slice(0, 300)}`, files, deletes }))
 })
 admin.post('/deploy/delete', async (c) => {
     const b = await body(c), path = safePath(b.path)
