@@ -280,7 +280,7 @@ async function planZip(file) {
       <td class="mono" style="font-size:12px">${esc(it.path)}${it.path === main ? ' <span class="badge vip">main · terakhir</span>' : ''}</td>
       <td><span class="badge ${KIND[it.kind][1]}">${KIND[it.kind][0]}</span>${it.kind === 'deleted' ? '<span class="sub" style="margin:0;font-size:11px"> (tidak dicentang)</span>' : ''}</td>
       <td>${fmtSize(it.size)}</td><td>${it.kind === 'changed' && it.text !== null ? `<button class="btn ghost sm" data-df="${n}">Lihat perubahan</button>` : it.kind === 'new' && it.text !== null ? `<button class="btn ghost sm" data-df="${n}">Lihat isi</button>` : ''}</td></tr>`).join('')}</table></div>
-      <div class="row" style="margin-top:10px"><button class="btn go" id="zgo">${ico('play')} Eksekusi satu per satu</button></div>` : '<p class="sub">Tidak ada perubahan: ZIP sama persis dengan repo.</p>'
+      <div class="row" style="margin-top:10px"><button class="btn go" id="zgo">${ico('play')} Eksekusi (1 commit)</button></div>` : '<p class="sub">Tidak ada perubahan: ZIP sama persis dengan repo.</p>'
     box.querySelectorAll('[data-i]').forEach((c) => (c.onchange = () => (shown[c.dataset.i].checked = c.checked)))
     box.querySelectorAll('[data-df]').forEach((b) => (b.onclick = () => { const it = shown[b.dataset.df]; it.kind === 'new' ? modalText(it) : showDiff(it) }))
     const go = $('#zgo'); if (go) go.onclick = () => runPlan(shown.filter((i) => i.checked), main)
@@ -303,15 +303,25 @@ async function runPlan(sel, main) {
       const s = steps[at], row = st.children[at], ic = row.querySelector('[data-ic]'), r = row.querySelector('[data-r]')
       ic.textContent = '…'; row.scrollIntoView({ block: 'nearest' })
       try {
-        const res = s.kind === 'deleted' ? await put('/admin/deploy/delete', { path: s.path }, 'POST') : await put('/admin/deploy/file', { path: s.path, content: u8B64(s.u8), message: (s.kind === 'new' ? 'tambah ' : 'ubah ') + s.path }, 'POST')
-        ic.textContent = '✓'; ic.style.color = '#6fdc8c'; r.textContent = res.unchanged ? 'sudah sama' : res.commit ? 'commit ' + res.commit : 'ok'
+        if (s.kind === 'deleted') { r.textContent = 'akan dihapus' }
+        else { const res = await put('/admin/deploy/blob', { content: u8B64(s.u8) }, 'POST'); if (res.sha !== s.sha) throw new Error('sha blob tidak cocok'); r.textContent = 'diunggah' }
+        ic.textContent = '✓'; ic.style.color = '#6fdc8c'
       } catch (e) {
         ic.textContent = '✕'; ic.style.color = '#ff8a8a'; r.textContent = e.message; say(sm, `Berhenti di ${s.path}: ${e.message}`, 1)
         $('#sx', d).hidden = false; $('#sc', d).hidden = false; return
       }
-      await sleep(250)
+      await sleep(100)
     }
-    say(sm, `Selesai. ${steps.length} file masuk ke GitHub${steps.at(-1).path === main ? ', main terakhir' : ''}. Deploy berjalan otomatis (Actions / Workers Builds); cek status di halaman ini beberapa saat lagi.`)
+    /* semua blob sudah di GitHub: satu commit untuk semuanya */
+    try {
+      say(sm, 'Membuat satu commit…')
+      const files = steps.filter((x) => x.kind !== 'deleted').map((x) => ({ path: x.path, sha: x.sha })), deletes = steps.filter((x) => x.kind === 'deleted').map((x) => x.path)
+      const nn = steps.filter((x) => x.kind === 'new').length, nc = steps.filter((x) => x.kind === 'changed').length
+      const res = await put('/admin/deploy/commit', { files, deletes, message: `update web: ${files.length} file (${nn} baru, ${nc} ubah${deletes.length ? ', ' + deletes.length + ' hapus' : ''})` }, 'POST')
+      say(sm, res.unchanged ? 'Tidak ada perubahan: isi repo sudah sama.' : `Selesai. ${steps.length} file masuk ke GitHub dalam 1 commit (${res.commit}). Deploy berjalan otomatis (Actions / Workers Builds); cek status di halaman ini beberapa saat lagi.`)
+    } catch (e) {
+      say(sm, 'Gagal membuat commit: ' + e.message, 1); $('#sx', d).hidden = false; $('#sc', d).hidden = false; return
+    }
     $('#sc', d).hidden = false
   }
   $('#sx', d).onclick = run; $('#sc', d).onclick = () => { d.close(); V.deploy() }
