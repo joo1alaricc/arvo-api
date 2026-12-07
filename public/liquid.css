@@ -179,3 +179,48 @@ html{scrollbar-width:thin;scrollbar-color:rgba(160,170,200,.4) transparent}
 @media(prefers-reduced-motion:reduce){html:root::before{animation:none}html:root .sel-m,html:root dialog{transition-duration:.01s!important}}
 @media(prefers-reduced-transparency:reduce){
   html:root .card,html:root .panel,html:root .stat,html:root .plan,html:root .pcard,html:root .sel-m,html:root dialog,html:root .dr,html:root .pm{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}}
+
+/* ===== perbaikan putaran 2 ===== */
+/* A. akordeon (grup & endpoint) cepat dan snappy, tanpa stagger panjang */
+html:root .grp-b,html:root .pg-b{transition:grid-template-rows .34s var(--lq-out),border-color .3s}
+html:root .grp-b>.in,html:root .pg-b>.in{transition:opacity .2s linear,transform .34s var(--lq-out),padding .34s var(--lq-out),visibility 0s linear .34s}
+html:root .grp.open .grp-b>.in,html:root .pg-ep.open .pg-b>.in{transition-delay:0s}
+html:root .grp.open .grp-b>.in>.pg-ep{animation:lqRow .32s var(--lq-out) both}
+html:root .grp.open .grp-b>.in>.pg-ep:nth-child(2){animation-delay:.015s}
+html:root .grp.open .grp-b>.in>.pg-ep:nth-child(3){animation-delay:.03s}
+html:root .grp.open .grp-b>.in>.pg-ep:nth-child(4){animation-delay:.045s}
+html:root .grp.open .grp-b>.in>.pg-ep:nth-child(n+5){animation-delay:.06s}
+@keyframes lqRow{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+html:root .grp .grp-h .chev,html:root .pg-ep .chev{transition:transform .4s var(--lq-spring)}
+
+/* B. baris endpoint (GET /api/...) = kaca juga (di dalam grup kaca: tint + tepi, tanpa blur bersarang) */
+html:root .pg-ep{background:linear-gradient(158deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(255,255,255,.09));
+  border:0;border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 .5px rgba(255,255,255,.12),inset 0 -10px 16px -12px rgba(0,0,0,.3),0 8px 18px -12px rgba(2,6,18,.6)}
+html:root[data-theme=light] .pg-ep{background:linear-gradient(158deg,rgba(255,255,255,.8),rgba(255,255,255,.42) 55%,rgba(255,255,255,.66));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(70,90,160,.14),0 8px 18px -12px rgba(50,70,140,.3)}
+html:root .pg-ep.open{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),0 14px 28px -14px color-mix(in srgb,var(--ac) 50%,transparent)}
+html:root .pg-ep>button.hd{border-radius:18px;transition:background-color .2s,transform .45s var(--lq-spring)}
+html:root .pg-ep>button.hd:hover{background:rgba(255,255,255,.08)}
+html:root .pg-ep .m,html:root .pg-ep .mth,html:root .pg-ep .method{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.14)}
+html:root .grp-h .cnt{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+html:root .grp-h{border-radius:inherit}
+
+/* C. teks sidebar & menu profil: kontras jelas, panel sedikit lebih pekat */
+html:root .dr,html:root .pm{background:linear-gradient(158deg,rgba(12,16,34,.62),rgba(12,16,34,.42) 55%,rgba(12,16,34,.55))}
+html:root[data-theme=light] .dr,html:root[data-theme=light] .pm{background:linear-gradient(158deg,rgba(255,255,255,.86),rgba(255,255,255,.62) 55%,rgba(255,255,255,.8))}
+html:root .dr-it,html:root .pm-it,html:root .dr-gh,html:root .dr-row,html:root .dr-st b{color:var(--tx);font-weight:600}
+html:root .dr-st small,html:root .pm-it small{color:color-mix(in srgb,var(--tx) 68%,transparent)}
+html:root .dr-ic,html:root .dr-gic,html:root .pm-ic{color:var(--tx)}
+html:root .dr-it.on,html:root .dr-it.on .dr-ic{color:var(--ac)}
+html:root[data-theme=dark] .dr,html:root[data-theme=dark] .pm{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+/* D. teks hero terbaca di atas video (gelap & terang) */
+html:root .hv::after{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent) 0%,color-mix(in srgb,var(--bg) 38%,transparent) 40%,color-mix(in srgb,var(--bg) 62%,transparent) 78%,var(--bg) 100%),
+  radial-gradient(110% 70% at 22% 46%,color-mix(in srgb,var(--bg) 62%,transparent),transparent 72%)}
+html:root[data-theme=dark] .hero .lead,html:root[data-theme=dark] .hero .stats span{color:rgba(240,244,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 18px rgba(0,0,0,.65)}
+html:root[data-theme=dark] .hero h1,html:root[data-theme=dark] .hero .stats b{text-shadow:0 2px 22px rgba(0,0,0,.6)}
+html:root .hero .lead{color:var(--tx)}
+html:root[data-theme=light] .hero .stats span{color:color-mix(in srgb,var(--tx) 78%,transparent);text-shadow:0 1px 12px rgba(255,255,255,.8)}
+html:root .hv.on video{opacity:.7}
