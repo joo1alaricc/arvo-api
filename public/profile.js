@@ -183,11 +183,10 @@ async function render() {
 
   <div class="dash-grid">
     <div>
-      <section class="card"><div class="card-h">${ico('user')} Personal Info</div><div class="card-b">
-        <div class="sec">Account</div>${['username', 'email', 'phone', 'bio', 'password'].map(row).join('')}${photoRow()}${borderRow()}
-        <div class="sec" style="margin-top:18px">API</div>${row('api_key')}
-        ${me.custom_key ? '' : '<p class="hint" style="margin-top:-2px">Custom API key tersedia di Premium 2 ke atas.</p>'}
-        ${READONLY.map(roRow).join('')}
+      <section class="card ios-plain"><div class="card-h">${ico('user')} Personal Info</div><div class="card-b">
+        <div class="sec">Account</div><div class="ios-group">${['username', 'email', 'phone', 'bio', 'password'].map(row).join('')}${photoRow()}${borderRow()}</div>
+        <div class="sec">API</div><div class="ios-group">${row('api_key')}${READONLY.map(roRow).join('')}</div>
+        ${me.custom_key ? '' : '<p class="hint ios-foot">Custom API key tersedia di Premium 2 ke atas.</p>'}
       </div></section>
     </div>
     <div>

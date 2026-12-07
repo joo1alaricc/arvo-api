@@ -36,10 +36,10 @@ const ZOOM = () => parseFloat(root.style.zoom) || 1
 const IS_MOB = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820
 const clampScale = (v) => { v = Number(v); return Number.isFinite(v) ? Math.min(130, Math.max(70, Math.round(v))) : 100 }
 const applyScale = (cfg) => {
-  const s = clampScale(IS_MOB ? cfg.m : cfg.d) / 100
+  const s = (clampScale(IS_MOB ? cfg.m : cfg.d) / 100) * (IS_MOB ? 0.92 : 0.95)   /* baseline compact ala apple.com; slider admin 100% = baseline */
   if (IS_MOB) {
     const vp = document.querySelector('meta[name=viewport]'); if (!vp) return
-    vp.content = s === 1 ? 'width=device-width, initial-scale=1' : `width=${Math.round(Math.min(screen.width, screen.height) / s)}, initial-scale=${s}`
+    vp.content = `width=${Math.round(Math.min(screen.width, screen.height) / s)}, initial-scale=${s}`
   } else root.style.zoom = s === 1 ? '' : s
 }
 if (self === top) {
@@ -50,7 +50,7 @@ if (self === top) {
     applyScale(cfg)
   }).catch(() => {})
 } else {
-  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.arvoScale) root.style.zoom = clampScale(e.data.arvoScale) / 100 === 1 ? '' : clampScale(e.data.arvoScale) / 100 })
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.arvoScale) root.style.zoom = (clampScale(e.data.arvoScale) / 100) * (matchMedia('(pointer:coarse)').matches ? 0.92 : 0.95) })
 }
 
 /* Logo Arvo (huruf A + R) hasil tracing logo asli ke vektor. Sama dengan /logo.svg; fill=currentColor supaya ikut warna tile. */
@@ -79,28 +79,28 @@ const WA_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.
 const IG_SHAPES = '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor"/>'
 
 const NI = {
-  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
-  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  play: '<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>', help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>', chev: '<path d="m9 6 6 6-6 6"/>',
+  upload: '<path d="M12 15.2V4M8.3 7.6 12 3.9l3.7 3.7"/><path d="M8 10.2H7a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.8a2 2 0 0 0-2-2h-1"/>',
+  bag: '<path d="M5.6 8.6h12.8l-.9 10.2a1.6 1.6 0 0 1-1.6 1.4H8.1a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M9 8.6V7.6a3 3 0 0 1 6 0v1"/>', list: '<path d="M9.5 7h10M9.5 12h10M9.5 17h10M4.8 7h.01M4.8 12h.01M4.8 17h.01"/>',
+  play: '<circle cx="12" cy="12" r="8.6"/><path d="M10.3 8.8v6.4l5.2-3.2z"/>', help: '<circle cx="12" cy="12" r="8.6"/><path d="M9.7 9.5a2.4 2.4 0 0 1 4.7.8c0 1.6-2.4 2-2.4 3.6M12 16.9h.01"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>', chev: '<path d="m9.5 6.5 5.5 5.5-5.5 5.5"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  home: '<path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', compass: '<circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>',
-  code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', up: '<path d="m6 15 6-6 6 6"/>',
-  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', msg: '<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>', trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  moon: '<path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/>', shield: '<path d="M12 3.6 5 6.2v5.4c0 4.2 2.9 7.3 7 8.9 4.1-1.6 7-4.7 7-8.9V6.2z"/>',
+  logout: '<path d="M10 4.6H7a2 2 0 0 0-2 2v10.8a2 2 0 0 0 2 2h3"/><path d="m14.6 8.3 3.7 3.7-3.7 3.7M18 12H9.6"/>',
+  user: '<circle cx="12" cy="8.4" r="3.7"/><path d="M5.2 19.6c.6-3.3 3.3-5.3 6.8-5.3s6.2 2 6.8 5.3"/>',
+  home: '<path d="M4 10.9 12 4l8 6.9"/><path d="M6 9.4V19a1 1 0 0 0 1 1h3.4v-5.4h3.2V20H17a1 1 0 0 0 1-1V9.4"/>', compass: '<circle cx="12" cy="12" r="8.6"/><path d="m15.7 8.3-2 5.4-5.4 2 2-5.4z"/>',
+  code: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.4 6l-2.8 12"/>', grid: '<rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/>', check: '<path d="m5 12.8 4.4 4.4L19 7.4"/>', up: '<path d="m6 15 6-6 6 6"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>', bolt: '<path d="M13.3 3.5 5.6 13.2h5.2l-.8 7.3 7.8-9.8h-5.2z"/>', msg: '<path d="M12 4.6c4.6 0 8 2.8 8 6.5s-3.4 6.5-8 6.5c-.9 0-1.8-.1-2.6-.3l-3.7 2 .9-3.2C4.9 14.9 4 13.1 4 11.1c0-3.7 3.4-6.5 8-6.5z"/>', trend: '<path d="m4 16.3 5-5.4 3.5 3.1L20 6.8"/><path d="M15.2 6.8H20v4.8"/>',
 }
 Object.assign(NI, {
-  server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>',
-  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m11.5 11.5 9-9 2 2-2 2 2 2-3 3-2-2-4 4"/>',
+  server: '<rect x="4" y="4.5" width="16" height="6.6" rx="2.3"/><rect x="4" y="12.9" width="16" height="6.6" rx="2.3"/><path d="M8 7.8h.01M8 16.2h.01"/>',
+  key: '<circle cx="8" cy="15.6" r="3.9"/><path d="m10.8 12.8 8.2-8.2M16.3 7.3l2.4 2.4M13.8 9.8l1.9 1.9"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-  userc: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19.5 8v6M16.5 11h6"/>',
+  userc: '<circle cx="9.6" cy="8.4" r="3.6"/><path d="M3.4 19.4c.6-3.2 3-5.1 6.2-5.1M17.5 9v6M14.5 12h6"/>',
   shieldk: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="1.6"/><path d="M12 11.6V15"/>',
   bars: '<path d="M4 20v-6M10 20V9M16 20V4M22 20H2"/>',
   star: '<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
   palette: '<circle cx="12" cy="12" r="10"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1" fill="currentColor"/><path d="M12 22a2.5 2.5 0 0 1-.6-4.9c1-.3 1.6-1.2 1.4-2.1-.2-1 .6-2 1.7-2H18a4 4 0 0 0 4-4"/>',
-  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  copy: '<rect x="8.6" y="8.6" width="11" height="11" rx="2.6"/><path d="M15.4 8.6V7.1A2.6 2.6 0 0 0 12.8 4.5H7.1A2.6 2.6 0 0 0 4.5 7.1v5.7a2.6 2.6 0 0 0 2.6 2.6h1.5"/>',
 })
 const ni = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${NI[n]}</svg>`
 const DR_GROUPS = [   /* [judul grup, ikon, [[href, label, ikon], ...]] */
