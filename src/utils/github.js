@@ -90,6 +90,47 @@ export const ghRuns = async (env) => {
     return { ok: true, runs: (data.workflow_runs || []).map((r) => ({ id: r.id, name: r.name, status: r.status, conclusion: r.conclusion, title: r.display_title, url: r.html_url, at: r.created_at })) }
 }
 
+/* ---------- Satu commit untuk banyak file (Git Data API) ----------
+ * ghBlob: unggah isi file (base64) sebagai blob, mengembalikan sha git-nya (idempoten, sha sama = blob sama).
+ * ghCommit: bangun tree baru dari HEAD branch (file baru/ubah + penghapusan), buat SATU commit, lalu majukan branch. */
+export const ghBlob = async (env, b64) => {
+    if (!ghReady(env)) return notReady()
+    const c = ghCfg(env)
+    const { res, data } = await call(env, `/repos/${c.repo}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) })
+    if (!res.ok) return errOf(res, data)
+    return { ok: true, sha: data.sha }
+}
+
+export const ghCommit = async (env, { message, files = [], deletes = [] }, tries = 2) => {
+    if (!ghReady(env)) return notReady()
+    const c = ghCfg(env), br = c.branch.split('/').map(encodeURIComponent).join('/')
+    if (!files.length && !deletes.length) return fail(400, 'empty', 'Tidak ada perubahan untuk di-commit.')
+    const ref = await call(env, `/repos/${c.repo}/git/ref/heads/${br}`)
+    if (!ref.res.ok) return errOf(ref.res, ref.data)
+    const head = ref.data.object?.sha
+    const cm = await call(env, `/repos/${c.repo}/git/commits/${head}`)
+    if (!cm.res.ok) return errOf(cm.res, cm.data)
+    const baseTree = cm.data.tree?.sha
+    /* pertahankan mode file yang sudah ada (mis. skrip executable) */
+    const modes = {}
+    const bt = await call(env, `/repos/${c.repo}/git/trees/${baseTree}?recursive=1`)
+    if (bt.res.ok) for (const t of bt.data.tree || []) if (t.type === 'blob') modes[t.path] = t.mode
+    const entries = [
+        ...files.map((f) => ({ path: f.path, mode: modes[f.path] || '100644', type: 'blob', sha: f.sha })),
+        ...deletes.filter((d) => modes[d]).map((d) => ({ path: d, mode: modes[d], type: 'blob', sha: null })),
+    ]
+    if (!entries.length) return { ok: true, unchanged: true }
+    const tr = await call(env, `/repos/${c.repo}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) })
+    if (!tr.res.ok) return errOf(tr.res, tr.data)
+    if (tr.data.sha === baseTree) return { ok: true, unchanged: true }
+    const nc = await call(env, `/repos/${c.repo}/git/commits`, { method: 'POST', body: JSON.stringify({ message: String(message || 'Update web').slice(0, 500), tree: tr.data.sha, parents: [head] }) })
+    if (!nc.res.ok) return errOf(nc.res, nc.data)
+    const up = await call(env, `/repos/${c.repo}/git/refs/heads/${br}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.data.sha }) })
+    if (up.res.status === 422 && tries > 1) { await new Promise((r) => setTimeout(r, 700)); return ghCommit(env, { message, files, deletes }, tries - 1) } /* branch maju di tengah jalan: ulangi dari HEAD terbaru */
+    if (!up.res.ok) return errOf(up.res, up.data)
+    return { ok: true, commit: nc.data.sha.slice(0, 7), files: files.length, deleted: entries.filter((e) => e.sha === null).length }
+}
+
 /* ---------- Zip script bot (repo terpisah dari repo web) ----------
  * Repo dari var GITHUB_BOT_REPO ("owner/repo"), branch dari GITHUB_BOT_BRANCH (kosong = branch bawaan repo). Token memakai GITHUB_API yang sama
  * (harus punya akses Contents: Read ke repo bot). */
