@@ -263,6 +263,40 @@ html:root .ubox{display:flex;align-items:center;gap:8px;min-width:0}
 html:root .ubox code{flex:1 1 0;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none;background:none}
 html:root .ubox .ib{background:var(--lq-fill-hi);box-shadow:var(--lq-edge)}
 html:root .need .chip,html:root .need span.c{background:var(--lq-fill-hi);box-shadow:var(--lq-edge)}
-html:root .pg-ep .pg-b .in{padding-bottom:14px}
+html:root .pg-ep:not(.open) .pg-b .in{padding-top:0;padding-bottom:0}
+html:root .pg-ep.open .pg-b .in{padding-bottom:14px}
 html:root .pg-ep .lbl,html:root .pg-ep .rh{min-width:0}
 html:root .pg-ep .btn.go.block{width:100%}
+
+/* ===== putaran 4: kaca BENING (tanpa blur) untuk bar atas, sidebar & menu profil ===== */
+:root{--lq-clear:linear-gradient(158deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 46%,rgba(255,255,255,.09));
+  --lq-clear-tint:linear-gradient(158deg,rgba(10,16,38,.56),rgba(10,16,38,.42) 50%,rgba(10,16,38,.52));
+  --lq-clear-fx:saturate(1.35) brightness(1.06) contrast(1.04)}
+[data-theme=light]{--lq-clear:linear-gradient(158deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 48%,rgba(255,255,255,.4));
+  --lq-clear-tint:linear-gradient(158deg,rgba(255,255,255,.76),rgba(255,255,255,.58) 50%,rgba(255,255,255,.72));
+  --lq-clear-fx:saturate(1.3) brightness(1.03)}
+html:root .nav,html:root .nav.sc{background:var(--lq-clear);-webkit-backdrop-filter:var(--lq-clear-fx);backdrop-filter:var(--lq-clear-fx)}
+html.lg-refract:root .nav,html.lg-refract:root .nav.sc{-webkit-backdrop-filter:none;backdrop-filter:var(--lg-filter,none) var(--lq-clear-fx)}
+html:root .dr,html:root .pm{background:var(--lq-clear-tint);-webkit-backdrop-filter:var(--lq-clear-fx);backdrop-filter:var(--lq-clear-fx);
+  box-shadow:var(--lq-edge),0 26px 60px -26px rgba(2,6,18,.7)}
+html.lg-refract:root .dr,html.lg-refract:root .pm{-webkit-backdrop-filter:none;backdrop-filter:var(--lg-filter,none) var(--lq-clear-fx)}
+html:root[data-theme=light] .dr,html:root[data-theme=light] .pm{background:var(--lq-clear-tint)}
+/* kartu & baris di dalam sidebar: tanpa blur, hanya tint tipis */
+html:root .dr-card,html:root .dr-cd,html:root .dr-st,html:root .pm-card,html:root .dr .grp,html:root .pm .grp{-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(158deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 60%,rgba(255,255,255,.08))}
+/* latar di belakang sidebar tetap tajam: scrim hanya meredup, tanpa blur */
+html:root .dr-bd,html:root .pm-bd{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(3,6,16,.22)}
+html:root[data-theme=light] .dr-bd{background:rgba(20,30,70,.12)}
+html:root .pm-bd{background:transparent}
+/* teks tetap terbaca di atas kaca bening */
+html:root[data-theme=dark] .dr,html:root[data-theme=dark] .pm,html:root[data-theme=dark] .nav{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.28)}
+html:root[data-theme=light] .dr,html:root[data-theme=light] .pm,html:root[data-theme=light] .nav{text-shadow:0 0 12px rgba(255,255,255,.7)}
+html:root .nav .nb,html:root .nav .lgb{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(158deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 60%,rgba(255,255,255,.14))}
+html:root[data-theme=light] .nav .nb,html:root[data-theme=light] .nav .lgb{background:linear-gradient(158deg,rgba(255,255,255,.85),rgba(255,255,255,.45))}
+
+/* ===== ikon gaya iOS 26 / SF Symbols: garis bulat, bobot seragam ===== */
+html:root svg.i,html:root .nb svg,html:root .dr-ic svg,html:root .pm-ic svg,html:root .dr-soc>svg,html:root .fi,html:root .pm-plan svg,html:root .ib svg,html:root .btn svg{
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:root .dr-gh svg,html:root .dr-it>svg,html:root svg.sel-c{stroke-width:2.2}
+html:root .dr-ic,html:root .pm-ic,html:root .tile .ico,html:root .ico{border-radius:11px}
+html:root .dr-ic svg,html:root .pm-ic svg{width:19px;height:19px}
