@@ -1,0 +1,232 @@
+/* glass.css — Liquid Glass (gaya iOS 26/27). Dimuat paling akhir setelah motion.css.
+   Chromium: refraksi nyata lewat SVG displacement (glass.js). Safari/Firefox: blur + highlight spekular.
+   Selektor diawali `html` supaya menang atas CSS yang di-inject common.js. */
+
+:root{
+  --g-tint:rgba(255,255,255,.07);
+  --g-tint2:rgba(255,255,255,.13);
+  --g-hi:rgba(255,255,255,.62);
+  --g-mid:rgba(255,255,255,.18);
+  --g-lo:rgba(255,255,255,.04);
+  --g-shade:rgba(0,0,0,.28);
+  --g-drop:rgba(2,6,18,.55);
+  --g-field:rgba(0,0,0,.26);
+  --g-text:var(--tx);
+  --lg-spring:cubic-bezier(.34,1.45,.64,1);
+}
+[data-theme=light]{
+  --g-tint:rgba(255,255,255,.38);
+  --g-tint2:rgba(255,255,255,.62);
+  --g-hi:rgba(255,255,255,.98);
+  --g-mid:rgba(255,255,255,.7);
+  --g-lo:rgba(255,255,255,.2);
+  --g-shade:rgba(30,45,90,.16);
+  --g-drop:rgba(40,56,110,.34);
+  --g-field:rgba(255,255,255,.55);
+}
+
+/* ---------- latar: kaca butuh sesuatu untuk dibiaskan ---------- */
+html{background:var(--bg)}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-10% -10% auto -10%;height:120vh;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(46vmax 38vmax at 12% 6%,color-mix(in srgb,var(--ac) 34%,transparent),transparent 62%),
+    radial-gradient(40vmax 34vmax at 92% 20%,rgba(225,107,255,.20),transparent 64%),
+    radial-gradient(44vmax 36vmax at 70% 78%,rgba(62,207,214,.15),transparent 66%),
+    radial-gradient(34vmax 30vmax at 6% 70%,rgba(124,140,255,.14),transparent 64%)}
+[data-theme=light] body::before{background:
+    radial-gradient(46vmax 38vmax at 12% 6%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 62%),
+    radial-gradient(40vmax 34vmax at 92% 20%,rgba(255,150,220,.30),transparent 64%),
+    radial-gradient(44vmax 36vmax at 70% 78%,rgba(90,210,230,.26),transparent 66%),
+    radial-gradient(34vmax 30vmax at 6% 70%,rgba(150,170,255,.28),transparent 64%)}
+
+/* ---------- permukaan kaca dasar ---------- */
+html .lgx{
+  background:var(--g-tint);
+  border:0;
+  -webkit-backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08);
+  backdrop-filter:blur(var(--lg-blur,16px)) saturate(1.9) brightness(1.08);
+  box-shadow:
+    inset 1.5px 1.5px 2px -1px var(--g-hi),
+    inset -1.5px -1.5px 2px -1.5px var(--g-mid),
+    inset 0 0 22px -8px var(--g-mid),
+    inset 0 -10px 18px -14px var(--g-shade),
+    0 14px 32px -14px var(--g-drop),
+    0 2px 6px -2px var(--g-shade)}
+html.lg-refract .lgx{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:var(--lg-filter,blur(0px)) blur(var(--lg-blur,5px)) saturate(1.9) brightness(1.1)}
+/* tepi spekular: terang di kiri-atas & kanan-bawah, redup di sisi lain */
+html .lgx::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;
+  background:conic-gradient(from 200deg at 50% 50%,var(--g-hi),var(--g-lo) 22%,var(--g-mid) 50%,var(--g-lo) 72%,var(--g-hi));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+
+/* ---------- bar atas: kapsul melayang ---------- */
+html .nav{position:sticky;top:max(10px,env(safe-area-inset-top));z-index:60;
+  width:min(calc(100% - 20px),1180px);margin:10px auto 0;border-radius:26px;--lg-blur:6px;
+  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.08);
+  transition:background-color .3s,box-shadow .4s,transform .4s var(--ease)}
+html .nav.sc{background:var(--g-tint2)}
+html .nav .nav-in{height:54px;padding:0 10px 0 12px;max-width:none}
+html .nav .brand{padding-right:4px}
+html .nav .links{position:relative;margin-left:8px;gap:0;padding:0;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+html .nav .links::-webkit-scrollbar{display:none}
+html .nav .links a{position:relative;z-index:2;border-radius:99px;padding:7px 11px;white-space:nowrap;flex:none;background:none!important;color:var(--mut);transition:color .25s}
+html .nav .links a:hover,html .nav .links a.on{color:var(--tx);background:none!important}
+html .nav .links a.on{font-weight:700}
+/* tombol bulat (tema, burger, admin) = kaca kecil */
+html .lgb,html .nb{width:36px;height:36px;border-radius:50%;border:0;color:var(--tx);overflow:hidden;
+  background:linear-gradient(150deg,var(--g-mid),var(--g-lo));
+  box-shadow:inset 1px 1px 1px -.5px var(--g-hi),inset -1px -1px 1px -.5px var(--g-mid),0 4px 10px -4px var(--g-shade)}
+html .nb:hover{background:linear-gradient(150deg,var(--g-hi),var(--g-mid))}
+html .nb.adm{color:var(--ac)}
+html .nb svg{width:18px;height:18px;stroke-width:1.9;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+html .pm-btn{padding:0;background:none;box-shadow:0 0 0 1px var(--g-mid),0 4px 12px -4px var(--g-shade)}
+html .nav .btn{padding:8px 16px;border-radius:99px}
+
+/* ---------- lens: indikator kaca yang meluncur ---------- */
+.has-lens{position:relative}
+html .lens{position:absolute;left:0;top:0;z-index:3;width:0;height:0;opacity:0;pointer-events:none;border-radius:999px;
+  background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.05));
+  --lg-blur:1px;
+  transform-origin:50% 50%;
+  transition:transform .62s var(--lg-spring),width .62s var(--lg-spring),height .45s var(--ease),opacity .25s,scale .5s var(--lg-spring),box-shadow .4s}
+[data-theme=light] html .lens,html[data-theme=light] .lens{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.3))}
+html .lens.press{scale:1.14;box-shadow:
+    inset 2px 2px 3px -1px var(--g-hi),inset -2px -2px 3px -1px var(--g-hi),inset 0 0 30px -6px rgba(255,255,255,.35),
+    0 18px 36px -14px var(--g-drop),0 0 0 1px rgba(120,160,255,.18)}
+/* tepi biru tipis khas dispersi kromatik */
+html .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 1.5px 0 0 -.5px rgba(90,140,255,.55),inset -1.5px 0 0 -.5px rgba(255,110,140,.4)}
+
+/* ---------- tab bar bawah (ponsel) ---------- */
+.tabbar{display:none}
+@media(max-width:760px){
+  html.has-tabbar body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:58;pointer-events:none;
+    padding:0 18px calc(12px + env(safe-area-inset-bottom,0px))}
+  .tb-in{pointer-events:auto;position:relative;display:flex;align-items:stretch;gap:0;max-width:440px;margin:0 auto;
+    padding:6px;border-radius:32px;touch-action:none;--lg-blur:6px;-webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.08)}
+  html .tb{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:8px 2px 7px;border-radius:26px;text-decoration:none;color:var(--mut);-webkit-user-select:none;user-select:none;
+    font-size:10.5px;font-weight:700;letter-spacing:-.005em;transition:color .3s;-webkit-tap-highlight-color:transparent}
+  html .tb.on{color:var(--tx)}
+  .tb-ic{display:grid;place-items:center;width:26px;height:26px}
+  .tb-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+    transition:fill .3s,color .3s,transform .5s var(--lg-spring);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
+  .tb.on .tb-ic svg{fill:color-mix(in srgb,var(--ac) 38%,transparent);color:var(--ac);transform:scale(1.06)}
+  .tb-tx{line-height:1.1;white-space:nowrap}
+  html .tb-in .lens{border-radius:26px}
+  html .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* ---------- menu profil: kaca yang tumbuh dari foto ---------- */
+html .pm{--lg-blur:8px;top:calc(var(--navh,54px) + 22px);right:max(10px,calc((100vw - 1180px)/2 + 10px));width:min(286px,calc(100vw - 20px));
+  border:0;border-radius:28px;padding:8px;color:var(--tx);
+  -webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.08);
+  background:var(--g-tint);
+  opacity:0;transform:scale(.4);
+  transition:opacity .28s,transform .55s var(--lg-spring),visibility 0s .55s}
+html .pm.open{opacity:1;transform:none;transition:opacity .22s,transform .6s var(--lg-spring),visibility 0s}
+html .pm .pm-h{padding:10px 10px 12px}
+html .pm .pm-sec{border:0;padding:2px 0;position:relative}
+html .pm .pm-sec+.pm-sec::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g-mid),transparent)}
+html .pm .pm-it{position:relative;z-index:1;border-radius:18px;padding:9px 10px;gap:12px;background:none;transition:color .2s}
+html .pm .pm-it:hover,html .pm .pm-it:focus-visible,html .pm .pm-it:active{background:none}
+html .pm .pm-it.out:hover{background:none}
+html .pm .pm-plan{border:0;background:linear-gradient(150deg,var(--g-mid),var(--g-lo));
+  box-shadow:inset 1px 1px 1px -.5px var(--g-hi),0 3px 8px -4px var(--g-shade);border-radius:99px;padding:4px 10px}
+html .pm .pm-sw i{box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+/* highlight hover geser (seperti menu Profil di referensi) */
+html .gpill{position:absolute;left:0;top:0;z-index:0;width:0;height:0;opacity:0;pointer-events:none;border-radius:18px;
+  background:linear-gradient(165deg,var(--g-mid),var(--g-lo));
+  box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1px -1px 2px -1px var(--g-mid),0 6px 14px -8px var(--g-shade);
+  transition:transform .42s var(--lg-spring),width .3s,height .3s,opacity .2s}
+html .pm .pm-ic,html .dr-ic,html .dr-gic{width:32px;height:32px;border-radius:11px;color:var(--tx);flex:none;
+  background:linear-gradient(150deg,var(--g-hi) -80%,var(--g-mid) 20%,var(--g-lo));
+  box-shadow:inset 1px 1px 1px -.5px var(--g-hi),inset -1px -1px 1.5px -1px var(--g-mid),0 3px 8px -3px var(--g-shade)}
+html .pm .pm-ic svg,html .dr-ic svg,html .dr-gic svg{width:18px;height:18px;stroke-width:1.9;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))}
+html .pm .pm-it:hover .pm-ic,html .pm .pm-it:focus-visible .pm-ic{transform:scale(1.08)}
+html .pm .pm-ic{transition:transform .4s var(--lg-spring)}
+html .pm .pm-it.out .pm-ic{background:linear-gradient(150deg,rgba(255,120,120,.5),rgba(255,80,80,.12));color:#ff6b6b}
+
+/* ---------- drawer (ponsel) ---------- */
+@media(max-width:760px){
+  html .dr{left:10px;top:calc(var(--navh,54px) + 24px);bottom:calc(104px + env(safe-area-inset-bottom,0px));
+    width:min(78vw,300px);border:0;border-radius:30px;--lg-blur:8px;
+    -webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.08);
+    transform:translate3d(calc(-100% - 30px),0,0) scale(.96);transition:transform .7s var(--lg-spring),visibility 0s .7s}
+  html .dr.open{transform:none;box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1.5px -1.5px 2px -1.5px var(--g-mid),0 24px 50px -20px var(--g-drop);transition:transform .7s var(--lg-spring),visibility 0s}
+  html .dr-bd{top:0;background:rgba(5,8,20,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  html .dr-nav{padding:12px 10px 4px}
+  html .dr-it{border-radius:18px;height:44px;gap:12px}
+  html .dr-it.on{background:linear-gradient(165deg,var(--g-mid),var(--g-lo));border-color:transparent;
+    box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1px -1px 2px -1px var(--g-mid),0 6px 14px -8px var(--g-shade)}
+  html .dr-it::after,html .dr-hr{background:linear-gradient(90deg,transparent,var(--g-mid),transparent)}
+  html .dr-card{border:0;border-radius:22px;background:linear-gradient(165deg,var(--g-mid),var(--g-lo));
+    box-shadow:inset 1px 1px 1px -.5px var(--g-hi),0 8px 18px -12px var(--g-shade)}
+  html .dr-row+.dr-row::before{background:linear-gradient(90deg,transparent,var(--g-mid),transparent)}
+}
+
+/* ---------- kartu, panel, dialog: kaca ringan (CSS saja, hemat performa) ---------- */
+html .card,html .panel,html .plan,html .stat,html .code,html .cfm,html dialog,html .grp{
+  background:
+    radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),var(--g-mid),transparent 62%),
+    var(--g-tint);
+  border:0;
+  -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);
+  box-shadow:
+    inset 1.5px 1.5px 2px -1px var(--g-hi),
+    inset -1px -1px 2px -1px var(--g-mid),
+    inset 0 0 30px -14px var(--g-mid),
+    0 16px 34px -18px var(--g-drop);
+  border-radius:22px}
+html .plan.vip{box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 36px -14px color-mix(in srgb,var(--ac) 55%,transparent),0 16px 34px -18px var(--g-drop)}
+html dialog{border-radius:28px;background:var(--g-tint2)}
+html dialog::backdrop{background:rgba(5,8,20,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html .tile{border-radius:16px;background:color-mix(in srgb,var(--c,var(--blue)) 14%,var(--g-tint));
+  box-shadow:inset 1px 1px 1px -.5px var(--g-hi),inset -1px -1px 1px -.5px var(--g-mid)}
+html .ico,html .ico.green,html .ico.amber,html .ico.red,html .ico.mut,html .tile .ico,html .stat .ico,html .ck-id .ico{
+  background:linear-gradient(150deg,var(--g-hi) -90%,var(--g-mid) 20%,var(--g-lo));
+  box-shadow:inset 1px 1px 1px -.5px var(--g-hi),inset -1px -1px 1.5px -1px var(--g-mid),0 4px 10px -4px var(--g-shade)}
+html .ico{border-radius:12px}
+html .stat .ico{border-radius:18px}
+html .keybox,html #mykey .kline code{background:var(--g-field);border:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.28),inset 0 -1px 0 var(--g-lo)}
+html .badge,html .pill.badge{border:0;background:linear-gradient(150deg,var(--g-mid),var(--g-lo));box-shadow:inset 1px 1px 1px -.5px var(--g-hi)}
+html .toast{background:var(--g-tint2);color:var(--tx);border-radius:99px;
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1px -1px 2px -1px var(--g-mid),0 14px 30px -12px var(--g-drop)}
+html .tabs,html .seg{border-bottom-color:var(--g-mid)}
+html table th,html table td,html details,html footer,html .sep::before,html .sep::after{border-color:var(--g-mid)}
+html .sep::before,html .sep::after{background:var(--g-mid)}
+
+/* ---------- input & tombol ---------- */
+html input,html textarea,html select{background:var(--g-field);border:0;border-radius:14px;
+  box-shadow:inset 0 1.5px 3px rgba(0,0,0,.28),inset 0 -1px 0 var(--g-lo),0 1px 0 var(--g-lo)}
+html input:focus,html textarea:focus,html select:focus{outline:0;
+  box-shadow:inset 0 1.5px 3px rgba(0,0,0,.28),0 0 0 2px color-mix(in srgb,var(--ac) 65%,transparent),0 0 18px -4px color-mix(in srgb,var(--ac) 60%,transparent)}
+html .btn{position:relative;border:0;border-radius:99px;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 82%,#fff) 0%,var(--ac) 55%,color-mix(in srgb,var(--ac) 80%,#000) 100%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.22),inset 1px 0 1px -.5px rgba(255,255,255,.3),0 8px 18px -8px color-mix(in srgb,var(--ac) 70%,transparent)}
+html .btn:hover{filter:brightness(1.07);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.22),0 10px 22px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
+html .btn.ghost{color:var(--tx);background:linear-gradient(160deg,var(--g-mid),var(--g-lo));
+  box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1px -1px 2px -1px var(--g-mid),0 6px 14px -8px var(--g-shade)}
+html .btn.ghost:hover{background:linear-gradient(160deg,var(--g-hi),var(--g-mid));filter:none}
+html .chips button,html .tabs button,html .seg button{border-radius:99px}
+html .chips button{border:0;background:linear-gradient(160deg,var(--g-mid),var(--g-lo));box-shadow:inset 1px 1px 1px -.5px var(--g-hi)}
+html .tabs .on{box-shadow:none;background:linear-gradient(160deg,var(--g-mid),var(--g-lo))}
+
+/* ---------- fallback tanpa backdrop-filter ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--g-tint:color-mix(in srgb,var(--card) 92%,transparent);--g-tint2:var(--card)}
+}
+@media(prefers-reduced-motion:reduce){
+  html .lens,html .pm,html .dr,html .gpill{transition-duration:.01s!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root{--g-tint:var(--card);--g-tint2:var(--card)}
+  html .lgx,html .card,html .panel,html .plan,html .stat{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
