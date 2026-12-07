@@ -79,18 +79,19 @@
     let f = o.f
     if (!f) {
       f = o.f = doc.createElementNS(NS, 'filter'); f.id = 'lgf' + ++fid
-      f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB')
+      f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', 1); f.setAttribute('height', 1)
+      f.setAttribute('color-interpolation-filters', 'sRGB')
       f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>'
       ensureDefs().append(f)
     }
-    f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h)
     const im = f.firstChild
-    im.setAttribute('x', 0); im.setAttribute('y', 0); im.setAttribute('width', w); im.setAttribute('height', h)
     im.setAttribute('href', mapURL(w, h, r, o.t))
     f.lastChild.setAttribute('scale', String(o.s * 2))
     el.style.setProperty('--lg-filter', `url(#${f.id})`)
   }
-  const ro = 'ResizeObserver' in window ? new ResizeObserver((es) => es.forEach((e) => refract(e.target))) : null
+  const ro = 'ResizeObserver' in window ? new ResizeObserver((es) => es.forEach((e) => {
+    const el = e.target; clearTimeout(el._lgT); el._lgT = setTimeout(() => refract(el), 140)
+  })) : null
   /* t = tebal bezel (px), s = pergeseran maksimum (px), r = radius (default dari CSS) */
   const glass = (el, t = 16, s = 12, r) => {
     if (!el || el._lg) return
@@ -110,7 +111,7 @@
     if (!box || !items.length) return null
     const lens = doc.createElement('i'); lens.className = 'lens'; lens.setAttribute('aria-hidden', 'true')
     box.append(lens); box.classList.add('has-lens')   // lens di ATAS isi supaya ikut membiaskan ikon & label
-    glass(lens, kind === 'top' ? 9 : 16, kind === 'top' ? 5 : 9)
+    glass(lens, 9, 6)
     let cur = null, pressing = false, fromTab = null
     const place = (a, instant) => {
       if (!a) { lens.style.opacity = 0; return }
@@ -176,7 +177,7 @@
   const nav = $('.nav')
   let topLens = null
   if (nav) {
-    glass(nav, 18, 10, 26)
+    glass(nav, 27, 20, 27)
     const links = $('.links', nav)
     if (links) topLens = makeLens(links, $$('a', links), 'top')
     const mk = (n, f) => $$(n, nav).forEach(f)
@@ -184,29 +185,7 @@
     addEventListener('scroll', () => nav.classList.toggle('sc', scrollY > 6), { passive: true })
   }
 
-  /* ---------- 4. tab bar bawah (ponsel) ---------- */
-  const TABS = [['/', 'Beranda', 'home'], ['/dashboard.html', 'Dashboard', 'grid'], ['/#paket', 'Paket', 'bag'], ['/playground.html', 'Playground', 'play']]
-  const icon = (n) => (typeof ni === 'function' ? ni(n) : '')
-  const bar = doc.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Navigasi utama')
-  bar.innerHTML = '<div class="tb-in">' + TABS.map(([h, t, i]) => `<a href="${h}" class="tb"><span class="tb-ic">${icon(i)}</span><span class="tb-tx">${t}</span></a>`).join('') + '</div>'
-  doc.body.append(bar)
-  const tbIn = $('.tb-in', bar), tabs = $$('a.tb', bar)
-  glass(tbIn, 24, 14, 32)
-  const markTabs = () => {
-    const path = norm(location.pathname), hash = location.hash
-    tabs.forEach((a) => {
-      const u = new URL(a.href)
-      const on = norm(u.pathname) === path && (u.hash ? u.hash === hash : hash !== '#paket')
-      a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')
-    })
-  }
-  markTabs()
-  const tabLens = makeLens(tbIn, tabs, 'tab')
-  addEventListener('hashchange', () => { markTabs(); tabLens && tabLens.home() })
-  /* tab bawah mengikuti layanan yang dimatikan admin: tidak ada yang perlu disembunyikan (semua tab inti) */
-  root.classList.add('has-tabbar')
-
-  /* ---------- 5. drawer & menu profil: kaca + highlight yang mengikuti ---------- */
+  /* ---------- 4. drawer & menu profil: kaca + highlight yang mengikuti ---------- */
   const hoverPill = (box, sel, cls = 'gpill') => {
     if (!box || box._pill) return
     box._pill = true
@@ -226,18 +205,18 @@
     box.addEventListener('pointerleave', off); box.addEventListener('focusout', off)
   }
   const dr = $('#dr')
-  if (dr) { glass(dr, 20, 12, 28) }
+  if (dr) { glass(dr, 24, 16, 30) }
   const bindPm = () => {
     const pm = $('#pm'); if (!pm || pm._lg) return
-    glass(pm, 22, 14, 24)
+    glass(pm, 22, 16, 28)
     hoverPill(pm, '.pm-it:not([role=none])')
     $$('.pm-it', pm).forEach((a) => a.classList.add('lgi'))
     const btn = $('#pmbtn')
     /* menu tumbuh dari foto profil: titik asal animasi = pusat tombol */
     const setOrigin = () => {
       if (!btn) return
-      const b = btn.getBoundingClientRect(), r = pm.getBoundingClientRect()
-      pm.style.transformOrigin = `${b.left + b.width / 2 - r.left}px ${b.top + b.height / 2 - r.top}px`
+      const b = btn.getBoundingClientRect()
+      pm.style.transformOrigin = `${b.left + b.width / 2 - pm.offsetLeft}px ${b.top + b.height / 2 - pm.offsetTop}px`
     }
     btn && btn.addEventListener('click', setOrigin, true)
     const mo = new MutationObserver(() => { if (pm.classList.contains('open')) { setOrigin(); refract(pm) } })

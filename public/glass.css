@@ -27,14 +27,14 @@
 
 /* ---------- latar: kaca butuh sesuatu untuk dibiaskan ---------- */
 html{background:var(--bg)}
-body{background:transparent}
-body::before{content:"";position:fixed;inset:-10% -10% auto -10%;height:120vh;z-index:-1;pointer-events:none;
+body{background:transparent;animation:none!important}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
   background:
     radial-gradient(46vmax 38vmax at 12% 6%,color-mix(in srgb,var(--ac) 34%,transparent),transparent 62%),
     radial-gradient(40vmax 34vmax at 92% 20%,rgba(225,107,255,.20),transparent 64%),
     radial-gradient(44vmax 36vmax at 70% 78%,rgba(62,207,214,.15),transparent 66%),
     radial-gradient(34vmax 30vmax at 6% 70%,rgba(124,140,255,.14),transparent 64%)}
-[data-theme=light] body::before{background:
+[data-theme=light]::before,html[data-theme=light]::before{background:
     radial-gradient(46vmax 38vmax at 12% 6%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 62%),
     radial-gradient(40vmax 34vmax at 92% 20%,rgba(255,150,220,.30),transparent 64%),
     radial-gradient(44vmax 36vmax at 70% 78%,rgba(90,210,230,.26),transparent 66%),
@@ -51,11 +51,12 @@ html .lgx{
     inset -1.5px -1.5px 2px -1.5px var(--g-mid),
     inset 0 0 22px -8px var(--g-mid),
     inset 0 -10px 18px -14px var(--g-shade),
+    inset 0 -1.5px 1px -.5px var(--g-hi),
     0 14px 32px -14px var(--g-drop),
     0 2px 6px -2px var(--g-shade)}
 html.lg-refract .lgx{
   -webkit-backdrop-filter:none;
-  backdrop-filter:var(--lg-filter,blur(0px)) blur(var(--lg-blur,5px)) saturate(1.9) brightness(1.1)}
+  backdrop-filter:var(--lg-filter,blur(0px)) blur(var(--lg-blur,2px)) saturate(1.6) brightness(1.02) contrast(1.05)}
 /* tepi spekular: terang di kiri-atas & kanan-bawah, redup di sisi lain */
 html .lgx::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;
   background:conic-gradient(from 200deg at 50% 50%,var(--g-hi),var(--g-lo) 22%,var(--g-mid) 50%,var(--g-lo) 72%,var(--g-hi));
@@ -64,7 +65,7 @@ html .lgx::after{content:"";position:absolute;inset:0;border-radius:inherit;padd
 
 /* ---------- bar atas: kapsul melayang ---------- */
 html .nav{position:sticky;top:max(10px,env(safe-area-inset-top));z-index:60;
-  width:min(calc(100% - 20px),1180px);margin:10px auto 0;border-radius:26px;--lg-blur:6px;
+  width:min(calc(100% - 20px),1180px);margin:10px auto 0;border-radius:27px;--lg-blur:1px;background:rgba(255,255,255,.025);
   -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.08);
   transition:background-color .3s,box-shadow .4s,transform .4s var(--ease)}
 html .nav.sc{background:var(--g-tint2)}
@@ -89,8 +90,8 @@ html .nav .btn{padding:8px 16px;border-radius:99px}
 /* ---------- lens: indikator kaca yang meluncur ---------- */
 .has-lens{position:relative}
 html .lens{position:absolute;left:0;top:0;z-index:3;width:0;height:0;opacity:0;pointer-events:none;border-radius:999px;
-  background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.05));
-  --lg-blur:1px;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.02));
+  --lg-blur:0px;
   transform-origin:50% 50%;
   transition:transform .62s var(--lg-spring),width .62s var(--lg-spring),height .45s var(--ease),opacity .25s,scale .5s var(--lg-spring),box-shadow .4s}
 [data-theme=light] html .lens,html[data-theme=light] .lens{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.3))}
@@ -100,27 +101,6 @@ html .lens.press{scale:1.14;box-shadow:
 /* tepi biru tipis khas dispersi kromatik */
 html .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 1.5px 0 0 -.5px rgba(90,140,255,.55),inset -1.5px 0 0 -.5px rgba(255,110,140,.4)}
-
-/* ---------- tab bar bawah (ponsel) ---------- */
-.tabbar{display:none}
-@media(max-width:760px){
-  html.has-tabbar body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:58;pointer-events:none;
-    padding:0 18px calc(12px + env(safe-area-inset-bottom,0px))}
-  .tb-in{pointer-events:auto;position:relative;display:flex;align-items:stretch;gap:0;max-width:440px;margin:0 auto;
-    padding:6px;border-radius:32px;touch-action:none;--lg-blur:6px;-webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.08)}
-  html .tb{position:relative;z-index:2;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
-    padding:8px 2px 7px;border-radius:26px;text-decoration:none;color:var(--mut);-webkit-user-select:none;user-select:none;
-    font-size:10.5px;font-weight:700;letter-spacing:-.005em;transition:color .3s;-webkit-tap-highlight-color:transparent}
-  html .tb.on{color:var(--tx)}
-  .tb-ic{display:grid;place-items:center;width:26px;height:26px}
-  .tb-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
-    transition:fill .3s,color .3s,transform .5s var(--lg-spring);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
-  .tb.on .tb-ic svg{fill:color-mix(in srgb,var(--ac) 38%,transparent);color:var(--ac);transform:scale(1.06)}
-  .tb-tx{line-height:1.1;white-space:nowrap}
-  html .tb-in .lens{border-radius:26px}
-  html .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
-}
 
 /* ---------- menu profil: kaca yang tumbuh dari foto ---------- */
 html .pm{--lg-blur:8px;top:calc(var(--navh,54px) + 22px);right:max(10px,calc((100vw - 1180px)/2 + 10px));width:min(286px,calc(100vw - 20px));
@@ -175,15 +155,15 @@ html .pm .pm-it.out .pm-ic{background:linear-gradient(150deg,rgba(255,120,120,.5
 html .card,html .panel,html .plan,html .stat,html .code,html .cfm,html dialog,html .grp{
   background:
     radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),var(--g-mid),transparent 62%),
-    var(--g-tint);
+    linear-gradient(160deg,var(--g-tint2),var(--g-tint));
   border:0;
-  -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);
   box-shadow:
     inset 1.5px 1.5px 2px -1px var(--g-hi),
     inset -1px -1px 2px -1px var(--g-mid),
     inset 0 0 30px -14px var(--g-mid),
     0 16px 34px -18px var(--g-drop);
   border-radius:22px}
+html dialog{-webkit-backdrop-filter:none;backdrop-filter:none}
 html .plan.vip{box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent),inset 0 0 36px -14px color-mix(in srgb,var(--ac) 55%,transparent),0 16px 34px -18px var(--g-drop)}
 html dialog{border-radius:28px;background:var(--g-tint2)}
 html dialog::backdrop{background:rgba(5,8,20,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -230,3 +210,14 @@ html .tabs .on{box-shadow:none;background:linear-gradient(160deg,var(--g-mid),va
   :root{--g-tint:var(--card);--g-tint2:var(--card)}
   html .lgx,html .card,html .panel,html .plan,html .stat{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* ---------- transisi halaman: tanpa fade-out/redup, nav tidak di-snapshot ---------- */
+@view-transition{navigation:none}
+html .nav{view-transition-name:none}
+html .pm,html .dr{will-change:transform,opacity}
+
+/* nav lebih bening & gelap seperti referensi; menu lebih pekat supaya teks tetap terbaca */
+html .nav{box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1.5px -1.5px 2px -1.5px var(--g-mid),inset 0 -1.5px 1px -.5px var(--g-hi),0 14px 32px -14px var(--g-drop)}
+html .pm,html .dr{background:rgba(14,18,34,.44)}
+[data-theme=light] html .pm,html[data-theme=light] .pm,html[data-theme=light] .dr{background:rgba(255,255,255,.5)}
+html .pm{padding-bottom:12px}
