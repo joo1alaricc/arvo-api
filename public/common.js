@@ -13,7 +13,7 @@ const api = async (path, opt = {}) => {
   return j
 }
 const put = (path, data, method = 'PUT') => api(path, { method, body: JSON.stringify(data) })
-const copy = (t, b) => navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = 'Tersalin'; setTimeout(() => (b.textContent = o), 1500) })
+const copy = (t, b) => navigator.clipboard.writeText(t).then(() => { const sp = b.querySelector('span'); if (sp) { const o = sp.textContent; sp.textContent = 'Tersalin'; b.classList.add('copied'); setTimeout(() => { sp.textContent = o; b.classList.remove('copied') }, 1500) } else if (b.querySelector('svg')) { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1500) } else { const o = b.textContent; b.textContent = 'Tersalin'; setTimeout(() => (b.textContent = o), 1500) } })
 const say = (el, t, bad) => { el.textContent = t; el.className = 'msg' + (bad ? ' err' : '') }
 
 const root = document.documentElement

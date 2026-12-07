@@ -66,10 +66,9 @@ footer{border-top:1px solid var(--line);padding:16px;text-align:center;color:var
  --lq-drop:0 18px 40px -22px rgba(50,70,140,.42),0 2px 7px -3px rgba(50,70,140,.2)}
 html{background:var(--bg)}
 body{background:transparent;position:relative}
-html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;animation:lqDrift 26s ease-in-out infinite alternate;
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(52vmax 42vmax at 8% 4%,color-mix(in srgb,var(--ac) 46%,transparent),transparent 60%),radial-gradient(44vmax 38vmax at 96% 16%,rgba(225,107,255,.30),transparent 62%),radial-gradient(46vmax 40vmax at 78% 82%,rgba(62,207,214,.24),transparent 64%),radial-gradient(38vmax 34vmax at 2% 72%,rgba(10,132,255,.22),transparent 62%)}
 [data-theme=light] html::before,html[data-theme=light]::before{background:radial-gradient(52vmax 42vmax at 8% 4%,color-mix(in srgb,var(--ac) 24%,transparent),transparent 60%),radial-gradient(44vmax 38vmax at 96% 16%,rgba(255,150,220,.34),transparent 62%),radial-gradient(46vmax 40vmax at 78% 82%,rgba(90,210,230,.30),transparent 64%),radial-gradient(38vmax 34vmax at 2% 72%,rgba(150,170,255,.32),transparent 62%)}
-@keyframes lqDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
 main::before{display:none}
 .nav{margin:max(10px,env(safe-area-inset-top)) 10px 0;top:max(10px,env(safe-area-inset-top));padding-top:0;border:0;border-radius:27px;
  background:rgba(255,255,255,.07);-webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur);box-shadow:var(--lq-edge),var(--lq-drop)}
@@ -95,7 +94,6 @@ main::before{display:none}
 footer{border:0;position:relative}
 html[data-vt=theme]::view-transition-old(root),html[data-vt=theme]::view-transition-new(root){animation:none!important;mix-blend-mode:normal}
 html[data-vt=theme]::view-transition-old(root){z-index:1}html[data-vt=theme]::view-transition-new(root){z-index:2}
-@media(prefers-reduced-motion:reduce){html::before{animation:none}}
 </style>
 </head>
 <body style="--tone:var(--warn)">

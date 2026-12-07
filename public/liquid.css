@@ -29,8 +29,6 @@
 }
 
 /* ---------- latar hidup: warna yang dibiaskan kaca, bergerak pelan ---------- */
-html:root::before{will-change:transform;animation:lqDrift 26s ease-in-out infinite alternate}
-@keyframes lqDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
 
 /* ---------- 1. permukaan utama: kartu, panel, KOTAK PROFIL, plan, grup ---------- */
 html:root .card,html:root .panel,html:root .stat,html:root .plan,html:root .pcard,html:root .grp,html:root .ios-group,
@@ -176,7 +174,7 @@ html[data-vt=theme]::view-transition-group(root){animation-duration:0s}
 html:root a,html:root button,html:root [role=button],html:root summary,html:root label{-webkit-tap-highlight-color:transparent}
 html:root ::selection{background:color-mix(in srgb,var(--ac) 35%,transparent)}
 html{scrollbar-width:thin;scrollbar-color:rgba(160,170,200,.4) transparent}
-@media(prefers-reduced-motion:reduce){html:root::before{animation:none}html:root .sel-m,html:root dialog{transition-duration:.01s!important}}
+@media(prefers-reduced-motion:reduce){html:root .sel-m,html:root dialog{transition-duration:.01s!important}}
 @media(prefers-reduced-transparency:reduce){
   html:root .card,html:root .panel,html:root .stat,html:root .plan,html:root .pcard,html:root .sel-m,html:root dialog,html:root .dr,html:root .pm{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}}
 
@@ -224,3 +222,47 @@ html:root[data-theme=dark] .hero h1,html:root[data-theme=dark] .hero .stats b{te
 html:root .hero .lead{color:var(--tx)}
 html:root[data-theme=light] .hero .stats span{color:color-mix(in srgb,var(--tx) 78%,transparent);text-shadow:0 1px 12px rgba(255,255,255,.8)}
 html:root .hv.on video{opacity:.7}
+
+/* ===== putaran 3: anti-meluber, profil, tombol, endpoint ===== */
+html,body{max-width:100%;overflow-x:clip}
+html:root .dash>*,html:root .dash-grid>*,html:root .card,html:root .card-b,html:root .card-h,html:root .ios-group,html:root .field,
+html:root .ck-c,html:root .ck-r>*,html:root .kline>*,html:root .sel-w,html:root .pg-b .in>*,html:root .pcard>*{min-width:0;max-width:100%}
+html:root .card,html:root .pcard,html:root .grp{width:100%;box-sizing:border-box}
+html:root .ck-c{grid-template-columns:minmax(0,1fr)}
+html:root .ck-r,html:root .kline{flex-wrap:nowrap;min-width:0}
+html:root .kline code,html:root .ck-r input{flex:1 1 0;min-width:0}
+html:root .kline .btn,html:root .ck-r .btn,html:root .ib,html:root .ib2{flex:none}
+html:root .ib2{min-width:42px;justify-content:center}
+@media(max-width:520px){html:root .ib2 span{display:none}}
+html:root .btn.copied,html:root .ib.copied{background:linear-gradient(180deg,#5be08a,#2fbf63);color:#04210f}
+html:root .btn svg,html:root .ib svg{flex:none}
+
+/* profil: baris iOS tidak boleh melebar, nilai dipotong ellipsis */
+html:root .ios-group{overflow:hidden}
+html:root .ios-group .field{display:flex;align-items:center;gap:12px;min-width:0}
+html:root .ios-group .fb{flex:1 1 0;min-width:0}
+html:root .ios-group .fv,html:root .ios-group .fv.mono{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root .ios-group .fv.mono{font-size:12.5px}
+html:root .ios-group .ib{width:34px;height:34px;flex:none}
+/* judul bagian tanpa panel (Personal Info): jangan ikut berkaca */
+html:root .card.ios-plain,html:root .ios-plain{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0}
+html:root .card.ios-plain::before,html:root .card.ios-plain::after{display:none}
+html:root .card.ios-plain>.card-b,html:root .card.ios-plain>.card-h{background:none}
+
+/* tab Events / Settings / Management */
+html:root .pc-tabs,html:root .tabs,html:root .seg{max-width:100%;overflow:hidden}
+html:root .seg button,html:root .tabs button{min-width:0;white-space:nowrap}
+
+/* endpoint terbuka: kotak URL, kode, response ikut kaca */
+html:root .ubox,html:root .cbox,html:root .rbox,html:root .pg-b pre,html:root .pg-b .res,html:root [data-res]{
+  background:var(--lq-field)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;border-radius:16px;
+  box-shadow:inset 0 1.5px 4px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.08)!important}
+html:root[data-theme=light] .ubox,html:root[data-theme=light] .cbox,html:root[data-theme=light] [data-res]{
+  box-shadow:inset 0 1.5px 4px rgba(60,80,150,.18),inset 0 0 0 .5px rgba(70,90,160,.16),0 1px 0 #fff!important}
+html:root .ubox{display:flex;align-items:center;gap:8px;min-width:0}
+html:root .ubox code{flex:1 1 0;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none;background:none}
+html:root .ubox .ib{background:var(--lq-fill-hi);box-shadow:var(--lq-edge)}
+html:root .need .chip,html:root .need span.c{background:var(--lq-fill-hi);box-shadow:var(--lq-edge)}
+html:root .pg-ep .pg-b .in{padding-bottom:14px}
+html:root .pg-ep .lbl,html:root .pg-ep .rh{min-width:0}
+html:root .pg-ep .btn.go.block{width:100%}
