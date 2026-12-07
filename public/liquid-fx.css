@@ -1,0 +1,106 @@
+/* liquid-fx.css — putaran 5. Dimuat PALING AKHIR (setelah liquid.css).
+   1) Teks tetap jelas: panel kaca (sidebar, menu profil, dropdown, bar atas) pakai blur sedang + tint, bukan kaca "bening total".
+   2) Tepi pelangi (dispersi RGB seperti lensa di video) yang berputar saat scroll / geser / sentuh.
+   3) Pita cahaya yang menyapu panel saat dibuka dan mengikuti scroll; sorot cahaya mengikuti jari.
+   4) Dropdown memakai resep kaca yang SAMA dengan sidebar (sebelumnya blur 30px + saturate 2.2 = keruh & kebiruan).
+   Variabel --lg-ang / --lg-live / --sw / --lx / --ly diisi oleh liquid-fx.js. */
+
+:root{
+  --fx-blur:10px;
+  --fx-fx:saturate(1.5) brightness(1.06) contrast(1.03);
+  --fx-tint:linear-gradient(158deg,rgba(10,16,38,.66),rgba(10,16,38,.52) 52%,rgba(10,16,38,.62));
+  --fx-tint-nav:linear-gradient(158deg,rgba(14,20,44,.52),rgba(14,20,44,.36) 52%,rgba(14,20,44,.46));
+  --fx-text-sh:0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.3);
+}
+[data-theme=light]{
+  --fx-tint:linear-gradient(158deg,rgba(255,255,255,.84),rgba(255,255,255,.68) 52%,rgba(255,255,255,.8));
+  --fx-tint-nav:linear-gradient(158deg,rgba(255,255,255,.7),rgba(255,255,255,.5) 52%,rgba(255,255,255,.64));
+  --fx-text-sh:0 0 10px rgba(255,255,255,.8);
+}
+
+/* ---------- 1. permukaan: tint + blur sedang + sorot jari ---------- */
+html:root:root :is(.dr,.pm,.sel-m){
+  background:
+    radial-gradient(150px circle at var(--lx,50%) var(--ly,0%),rgba(255,255,255,calc(.04 + .2*var(--lg-live,0))),transparent 72%),
+    var(--fx-tint)!important;
+  -webkit-backdrop-filter:blur(var(--fx-blur)) var(--fx-fx)!important;
+  backdrop-filter:blur(var(--fx-blur)) var(--fx-fx)!important;
+  border:0!important;
+  box-shadow:
+    inset 1.5px 1.5px 2px -1px rgba(255,255,255,.55),
+    inset -1.5px -1.5px 2px -1.5px rgba(255,255,255,.25),
+    inset 2px 0 3px -2px rgba(80,140,255,calc(.35 + .4*var(--lg-live,0))),
+    inset -2px 0 3px -2px rgba(255,90,130,calc(.3 + .4*var(--lg-live,0))),
+    inset 0 -12px 20px -16px rgba(0,0,0,.4),
+    0 26px 60px -26px rgba(2,6,18,.75)!important;
+  text-shadow:var(--fx-text-sh)}
+html.lg-refract:root:root :is(.dr,.pm,.sel-m){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:var(--lg-filter,none) blur(var(--fx-blur)) var(--fx-fx)!important}
+html:root:root .nav,html:root:root .nav.sc{
+  background:var(--fx-tint-nav);
+  -webkit-backdrop-filter:blur(8px) var(--fx-fx);backdrop-filter:blur(8px) var(--fx-fx);text-shadow:var(--fx-text-sh)}
+html.lg-refract:root:root .nav,html.lg-refract:root:root .nav.sc{
+  -webkit-backdrop-filter:none;backdrop-filter:var(--lg-filter,none) blur(8px) var(--fx-fx)}
+
+/* scrim di belakang sidebar sedikit lebih gelap supaya teks halaman tidak "nyaru" dengan menu */
+html:root:root .dr-bd{background:rgba(3,6,16,.34)}
+html:root:root[data-theme=light] .dr-bd{background:rgba(20,30,70,.2)}
+
+/* teks di panel selalu kontras */
+html:root:root :is(.dr,.pm,.sel-m) :is(.dr-it,.pm-it,.sel-o,.dr-gh,.dr-row,b){color:var(--tx);font-weight:600}
+html:root:root :is(.dr,.pm) small{color:color-mix(in srgb,var(--tx) 78%,transparent)}
+html:root:root .dr-it.on,html:root:root .dr-it.on .dr-ic,html:root:root .sel-o.on{color:var(--ac)}
+
+/* ---------- 2. tepi pelangi (dispersi kromatik) ---------- */
+html:root:root :is(.dr,.pm,.sel-m,.nav)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;
+  padding:calc(1.1px + .9px*var(--lg-live,0));
+  background:conic-gradient(from calc(200deg + var(--lg-ang,0deg)),
+    rgba(255,255,255,.75),
+    rgba(255,255,255,.06) 14%,
+    rgba(90,150,255,.7) 24%,
+    rgba(90,255,200,.35) 31%,
+    rgba(255,255,255,.06) 42%,
+    rgba(255,255,255,.55) 52%,
+    rgba(255,230,120,.5) 60%,
+    rgba(255,100,140,.7) 68%,
+    rgba(190,100,255,.55) 76%,
+    rgba(255,255,255,.06) 88%,
+    rgba(255,255,255,.75));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;
+  opacity:calc(.55 + .45*var(--lg-live,0))}
+
+/* ---------- 3. pita cahaya yang menyapu ---------- */
+html:root:root :is(.dr,.pm,.sel-m)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;
+  background:linear-gradient(106deg,
+    transparent calc(var(--sw,-40%) - 22%),
+    rgba(255,255,255,.26) var(--sw,-40%),
+    rgba(120,190,255,.2) calc(var(--sw,-40%) + 7%),
+    rgba(255,140,210,.16) calc(var(--sw,-40%) + 13%),
+    rgba(255,230,140,.1) calc(var(--sw,-40%) + 18%),
+    transparent calc(var(--sw,-40%) + 26%));
+  mix-blend-mode:screen;
+  opacity:calc(.25 + .75*var(--lg-live,0))}
+html:root:root[data-theme=light] :is(.dr,.pm,.sel-m)::before{mix-blend-mode:normal;opacity:calc(.12 + .5*var(--lg-live,0))}
+
+/* ---------- baris yang ditekan = lensa mini dengan tepi RGB ---------- */
+html:root:root :is(.dr-it,.pm-it,.sel-o){transition:transform .45s var(--lq-spring,cubic-bezier(.34,1.45,.64,1)),background-color .2s,box-shadow .3s}
+html:root:root :is(.dr-it,.pm-it,.sel-o):active{
+  transform:scale(1.035);
+  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05))!important;
+  box-shadow:
+    inset 1.5px 0 0 -.5px rgba(90,140,255,.75),
+    inset -1.5px 0 0 -.5px rgba(255,100,140,.65),
+    inset 0 1.5px 0 -.5px rgba(120,255,210,.5),
+    inset 0 -1.5px 0 -.5px rgba(255,230,120,.4),
+    0 8px 18px -10px rgba(0,0,0,.5)}
+
+@media(prefers-reduced-motion:reduce){
+  html:root:root :is(.dr,.pm,.sel-m)::before{display:none}
+}
+@media(prefers-reduced-transparency:reduce){
+  html:root:root :is(.dr,.pm,.sel-m,.nav){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}
+}
