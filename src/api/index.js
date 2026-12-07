@@ -51,6 +51,63 @@ import { simiRoute as aiSimiRoute, simiHandler as aiSimiHandler } from './ai/sim
 import { asyntaiRoute as aiAsyntaiRoute, asyntaiHandler as aiAsyntaiHandler } from './ai/asyntai.js'
 import { upscaleRoute as aiUpscaleRoute, upscaleHandler as aiUpscaleHandler } from './ai/upscale.js'
 import { upscale2Route as aiUpscale2Route, upscale2Handler as aiUpscale2Handler } from './ai/upscale2.js'
+import { upscale3Route as aiUpscale3Route, upscale3Handler as aiUpscale3Handler } from './ai/upscale3.js'
+import { dewatermarkRoute as aiDewatermarkRoute, dewatermarkHandler as aiDewatermarkHandler } from './ai/dewatermark.js'
+import { imgfilterToanimeRoute, imgfilterToanimeHandler } from './imgfilter/toanime.js'
+import { imgfilterTobabiRoute, imgfilterTobabiHandler } from './imgfilter/tobabi.js'
+import { imgfilterTobersamaRoute, imgfilterTobersamaHandler } from './imgfilter/tobersama.js'
+import { imgfilterTobersama2Route, imgfilterTobersama2Handler } from './imgfilter/tobersama2.js'
+import { imgfilterToblondeRoute, imgfilterToblondeHandler } from './imgfilter/toblonde.js'
+import { imgfilterTobotakRoute, imgfilterTobotakHandler } from './imgfilter/tobotak.js'
+import { imgfilterTobrewokRoute, imgfilterTobrewokHandler } from './imgfilter/tobrewok.js'
+import { imgfilterTochibiRoute, imgfilterTochibiHandler } from './imgfilter/tochibi.js'
+import { imgfilterTodprRoute, imgfilterTodprHandler } from './imgfilter/todpr.js'
+import { imgfilterTodubaiRoute, imgfilterTodubaiHandler } from './imgfilter/todubai.js'
+import { imgfilterTofiguraRoute, imgfilterTofiguraHandler } from './imgfilter/tofigura.js'
+import { imgfilterTofigura2Route, imgfilterTofigura2Handler } from './imgfilter/tofigura2.js'
+import { imgfilterTofigura3Route, imgfilterTofigura3Handler } from './imgfilter/tofigura3.js'
+import { imgfilterToghibliRoute, imgfilterToghibliHandler } from './imgfilter/toghibli.js'
+import { imgfilterToguraRoute, imgfilterToguraHandler } from './imgfilter/togura.js'
+import { imgfilterTohijabRoute, imgfilterTohijabHandler } from './imgfilter/tohijab.js'
+import { imgfilterTohitamRoute, imgfilterTohitamHandler } from './imgfilter/tohitam.js'
+import { imgfilterTojapaneseRoute, imgfilterTojapaneseHandler } from './imgfilter/tojapanese.js'
+import { imgfilterTojepangRoute, imgfilterTojepangHandler } from './imgfilter/tojepang.js'
+import { imgfilterTokacamataRoute, imgfilterTokacamataHandler } from './imgfilter/tokacamata.js'
+import { imgfilterTokambojaRoute, imgfilterTokambojaHandler } from './imgfilter/tokamboja.js'
+import { imgfilterTolegoRoute, imgfilterTolegoHandler } from './imgfilter/tolego.js'
+import { imgfilterToliquorRoute, imgfilterToliquorHandler } from './imgfilter/toliquor.js'
+import { imgfilterTomaidRoute, imgfilterTomaidHandler } from './imgfilter/tomaid.js'
+import { imgfilterTomanguRoute, imgfilterTomanguHandler } from './imgfilter/tomangu.js'
+import { imgfilterTomayaRoute, imgfilterTomayaHandler } from './imgfilter/tomaya.js'
+import { imgfilterTomekahRoute, imgfilterTomekahHandler } from './imgfilter/tomekah.js'
+import { imgfilterTomirrorRoute, imgfilterTomirrorHandler } from './imgfilter/tomirror.js'
+import { imgfilterTomoaiRoute, imgfilterTomoaiHandler } from './imgfilter/tomoai.js'
+import { imgfilterTomonyetRoute, imgfilterTomonyetHandler } from './imgfilter/tomonyet.js'
+import { imgfilterTopacarRoute, imgfilterTopacarHandler } from './imgfilter/topacar.js'
+import { imgfilterTopacar2Route, imgfilterTopacar2Handler } from './imgfilter/topacar2.js'
+import { imgfilterTopeciRoute, imgfilterTopeciHandler } from './imgfilter/topeci.js'
+import { imgfilterTopejabatRoute, imgfilterTopejabatHandler } from './imgfilter/topejabat.js'
+import { imgfilterTopiramidaRoute, imgfilterTopiramidaHandler } from './imgfilter/topiramida.js'
+import { imgfilterTopolaroidRoute, imgfilterTopolaroidHandler } from './imgfilter/topolaroid.js'
+import { imgfilterTopunkRoute, imgfilterTopunkHandler } from './imgfilter/topunk.js'
+import { imgfilterToputihRoute, imgfilterToputihHandler } from './imgfilter/toputih.js'
+import { imgfilterTorealRoute, imgfilterTorealHandler } from './imgfilter/toreal.js'
+import { imgfilterTorobloxRoute, imgfilterTorobloxHandler } from './imgfilter/toroblox.js'
+import { imgfilterTorohRoute, imgfilterTorohHandler } from './imgfilter/toroh.js'
+import { imgfilterTosadRoute, imgfilterTosadHandler } from './imgfilter/tosad.js'
+import { imgfilterTosatanRoute, imgfilterTosatanHandler } from './imgfilter/tosatan.js'
+import { imgfilterTosdmtinggiRoute, imgfilterTosdmtinggiHandler } from './imgfilter/tosdmtinggi.js'
+import { imgfilterTosexyRoute, imgfilterTosexyHandler } from './imgfilter/tosexy.js'
+import { imgfilterTosingapuraRoute, imgfilterTosingapuraHandler } from './imgfilter/tosingapura.js'
+import { imgfilterTostreetwearRoute, imgfilterTostreetwearHandler } from './imgfilter/tostreetwear.js'
+import { imgfilterTotatoRoute, imgfilterTotatoHandler } from './imgfilter/totato.js'
+import { imgfilterTotrainRoute, imgfilterTotrainHandler } from './imgfilter/totrain.js'
+import { imgfilterTotuaRoute, imgfilterTotuaHandler } from './imgfilter/totua.js'
+import { imgfilterToturkyRoute, imgfilterToturkyHandler } from './imgfilter/toturky.js'
+import { imgfilterToundergroundRoute, imgfilterToundergroundHandler } from './imgfilter/tounderground.js'
+import { imgfilterTovikingRoute, imgfilterTovikingHandler } from './imgfilter/toviking.js'
+import { imgfilterTovintageRoute, imgfilterTovintageHandler } from './imgfilter/tovintage.js'
+import { imgfilterTozombieRoute, imgfilterTozombieHandler } from './imgfilter/tozombie.js'
 
 /* Tambah endpoint bawaan baru cukup di sini: otomatis terdaftar, masuk /docs, dan tampil di dashboard admin. */
 const BUILTIN = [
@@ -103,6 +160,63 @@ const BUILTIN = [
     [aiAsyntaiRoute, aiAsyntaiHandler],
     [aiUpscaleRoute, aiUpscaleHandler],
     [aiUpscale2Route, aiUpscale2Handler],
+    [aiUpscale3Route, aiUpscale3Handler],
+    [aiDewatermarkRoute, aiDewatermarkHandler],
+    [imgfilterToanimeRoute, imgfilterToanimeHandler],
+    [imgfilterTobabiRoute, imgfilterTobabiHandler],
+    [imgfilterTobersamaRoute, imgfilterTobersamaHandler],
+    [imgfilterTobersama2Route, imgfilterTobersama2Handler],
+    [imgfilterToblondeRoute, imgfilterToblondeHandler],
+    [imgfilterTobotakRoute, imgfilterTobotakHandler],
+    [imgfilterTobrewokRoute, imgfilterTobrewokHandler],
+    [imgfilterTochibiRoute, imgfilterTochibiHandler],
+    [imgfilterTodprRoute, imgfilterTodprHandler],
+    [imgfilterTodubaiRoute, imgfilterTodubaiHandler],
+    [imgfilterTofiguraRoute, imgfilterTofiguraHandler],
+    [imgfilterTofigura2Route, imgfilterTofigura2Handler],
+    [imgfilterTofigura3Route, imgfilterTofigura3Handler],
+    [imgfilterToghibliRoute, imgfilterToghibliHandler],
+    [imgfilterToguraRoute, imgfilterToguraHandler],
+    [imgfilterTohijabRoute, imgfilterTohijabHandler],
+    [imgfilterTohitamRoute, imgfilterTohitamHandler],
+    [imgfilterTojapaneseRoute, imgfilterTojapaneseHandler],
+    [imgfilterTojepangRoute, imgfilterTojepangHandler],
+    [imgfilterTokacamataRoute, imgfilterTokacamataHandler],
+    [imgfilterTokambojaRoute, imgfilterTokambojaHandler],
+    [imgfilterTolegoRoute, imgfilterTolegoHandler],
+    [imgfilterToliquorRoute, imgfilterToliquorHandler],
+    [imgfilterTomaidRoute, imgfilterTomaidHandler],
+    [imgfilterTomanguRoute, imgfilterTomanguHandler],
+    [imgfilterTomayaRoute, imgfilterTomayaHandler],
+    [imgfilterTomekahRoute, imgfilterTomekahHandler],
+    [imgfilterTomirrorRoute, imgfilterTomirrorHandler],
+    [imgfilterTomoaiRoute, imgfilterTomoaiHandler],
+    [imgfilterTomonyetRoute, imgfilterTomonyetHandler],
+    [imgfilterTopacarRoute, imgfilterTopacarHandler],
+    [imgfilterTopacar2Route, imgfilterTopacar2Handler],
+    [imgfilterTopeciRoute, imgfilterTopeciHandler],
+    [imgfilterTopejabatRoute, imgfilterTopejabatHandler],
+    [imgfilterTopiramidaRoute, imgfilterTopiramidaHandler],
+    [imgfilterTopolaroidRoute, imgfilterTopolaroidHandler],
+    [imgfilterTopunkRoute, imgfilterTopunkHandler],
+    [imgfilterToputihRoute, imgfilterToputihHandler],
+    [imgfilterTorealRoute, imgfilterTorealHandler],
+    [imgfilterTorobloxRoute, imgfilterTorobloxHandler],
+    [imgfilterTorohRoute, imgfilterTorohHandler],
+    [imgfilterTosadRoute, imgfilterTosadHandler],
+    [imgfilterTosatanRoute, imgfilterTosatanHandler],
+    [imgfilterTosdmtinggiRoute, imgfilterTosdmtinggiHandler],
+    [imgfilterTosexyRoute, imgfilterTosexyHandler],
+    [imgfilterTosingapuraRoute, imgfilterTosingapuraHandler],
+    [imgfilterTostreetwearRoute, imgfilterTostreetwearHandler],
+    [imgfilterTotatoRoute, imgfilterTotatoHandler],
+    [imgfilterTotrainRoute, imgfilterTotrainHandler],
+    [imgfilterTotuaRoute, imgfilterTotuaHandler],
+    [imgfilterToturkyRoute, imgfilterToturkyHandler],
+    [imgfilterToundergroundRoute, imgfilterToundergroundHandler],
+    [imgfilterTovikingRoute, imgfilterTovikingHandler],
+    [imgfilterTovintageRoute, imgfilterTovintageHandler],
+    [imgfilterTozombieRoute, imgfilterTozombieHandler],
 ]
 
 export const BUILTIN_PATHS = BUILTIN.map(([r]) => r.path)
