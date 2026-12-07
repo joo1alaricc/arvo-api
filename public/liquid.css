@@ -1,0 +1,181 @@
+/* liquid.css: lapisan Liquid Glass FINAL (iOS 26). Dimuat paling akhir, sesudah ios.css.
+   Semua permukaan memakai satu bahasa visual: tint tembus pandang + blur/saturasi kuat + tepi spekular + cahaya dalam.
+   Animasi memakai kurva spring khas iOS. Selektor `html:root` supaya menang atas CSS yang di-inject JS. */
+
+:root{
+  --lq-spring:cubic-bezier(.34,1.56,.64,1);
+  --lq-smooth:cubic-bezier(.22,1,.36,1);
+  --lq-out:cubic-bezier(.16,1,.3,1);
+  --lq-blur:blur(26px) saturate(2.1) brightness(1.08);
+  --lq-blur-lo:blur(14px) saturate(1.8) brightness(1.06);
+  --lq-fill:linear-gradient(158deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 48%,rgba(255,255,255,.11));
+  --lq-fill-hi:linear-gradient(158deg,rgba(255,255,255,.26),rgba(255,255,255,.09) 50%,rgba(255,255,255,.17));
+  --lq-field:rgba(10,14,28,.34);
+  --lq-rim:linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 28%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.42));
+  --lq-edge:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.12),inset 0 -14px 22px -16px rgba(0,0,0,.34),inset 0 0 30px -12px rgba(255,255,255,.18);
+  --lq-drop:0 18px 40px -22px rgba(2,6,18,.75),0 2px 7px -3px rgba(2,6,18,.4);
+  --lq-nav:rgba(255,255,255,.07);
+}
+[data-theme=light]{
+  --lq-blur:blur(24px) saturate(2) brightness(1.04);
+  --lq-blur-lo:blur(14px) saturate(1.7) brightness(1.03);
+  --lq-fill:linear-gradient(158deg,rgba(255,255,255,.7),rgba(255,255,255,.34) 50%,rgba(255,255,255,.58));
+  --lq-fill-hi:linear-gradient(158deg,rgba(255,255,255,.86),rgba(255,255,255,.5) 50%,rgba(255,255,255,.76));
+  --lq-field:rgba(255,255,255,.5);
+  --lq-rim:linear-gradient(140deg,#fff,rgba(255,255,255,.4) 30%,rgba(255,255,255,.22) 62%,rgba(255,255,255,.95));
+  --lq-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(70,90,160,.14),inset 0 -14px 22px -16px rgba(60,80,150,.22),inset 0 0 30px -12px rgba(255,255,255,.9);
+  --lq-drop:0 18px 40px -22px rgba(50,70,140,.42),0 2px 7px -3px rgba(50,70,140,.2);
+  --lq-nav:rgba(255,255,255,.26);
+}
+
+/* ---------- latar hidup: warna yang dibiaskan kaca, bergerak pelan ---------- */
+html:root::before{will-change:transform;animation:lqDrift 26s ease-in-out infinite alternate}
+@keyframes lqDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
+
+/* ---------- 1. permukaan utama: kartu, panel, KOTAK PROFIL, plan, grup ---------- */
+html:root .card,html:root .panel,html:root .stat,html:root .plan,html:root .pcard,html:root .grp,html:root .ios-group,
+html:root .trialcard,html:root .code,html:root .cfm,html:root .box,html:root .pc-box,html:root .wl-it,html:root .kv-a,
+html:root .tw,html:root .toast,html:root #toast,html:root .tip{
+  position:relative;background:var(--lq-fill);
+  -webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur);
+  border:0;box-shadow:var(--lq-edge),var(--lq-drop);
+  transition:transform .6s var(--lq-spring),box-shadow .5s var(--lq-smooth),background .4s}
+html:root .pcard{border-radius:26px}
+html:root .pcard::before,html:root .box::before,html:root .trialcard::before,html:root .toast::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
+  background:var(--lq-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+/* kilau lembut di sudut kiri-atas, seperti pantulan lampu pada kaca */
+html:root .pcard::after,html:root .card::after,html:root .plan::after,html:root .box::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:radial-gradient(120% 70% at 12% -8%,rgba(255,255,255,.22),transparent 55%)}
+[data-theme=light] html:root .pcard::after,html:root[data-theme=light] .card::after,html:root[data-theme=light] .plan::after,html:root[data-theme=light] .box::after{
+  background:radial-gradient(120% 70% at 12% -8%,rgba(255,255,255,.7),transparent 55%)}
+html:root .pcard:active,html:root .plan:active,html:root .wl-it:active,html:root .kv-a:active{transform:scale(.985)}
+
+/* item di dalam kaca: tidak perlu blur lagi (blur bersarang tidak terlihat), cukup tint + tepi */
+html:root .tile{border-radius:18px;border:0;
+  background:linear-gradient(158deg,color-mix(in srgb,var(--c,var(--blue)) 30%,rgba(255,255,255,.12)),color-mix(in srgb,var(--c,var(--blue)) 10%,rgba(255,255,255,.04)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 -10px 16px -12px rgba(0,0,0,.28),0 8px 18px -12px color-mix(in srgb,var(--c,var(--blue)) 60%,transparent)}
+html:root .tile:active{transform:scale(.96)}
+html:root .tile .ico{background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 8px -4px rgba(0,0,0,.4)}
+
+/* foto profil: cincin kaca */
+html:root .pc-photo .pc-img{box-shadow:0 10px 28px -10px rgba(0,0,0,.6)}
+html:root .pc-cam{background:var(--lq-fill-hi);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);
+  box-shadow:var(--lq-edge),0 6px 14px -6px rgba(0,0,0,.5);transition:transform .5s var(--lq-spring)}
+html:root .pc-cam:active{transform:scale(.88)}
+
+/* ---------- 2. chip, pill, badge, segmented, tab ---------- */
+html:root .chip,html:root .pill,html:root .badge,html:root .pc-top .badge{
+  background:var(--lq-fill-hi);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);
+  border:0;box-shadow:var(--lq-edge),0 4px 10px -6px rgba(0,0,0,.4)}
+html:root .seg,html:root .tabs{background:var(--lq-field);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);
+  border:0;border-radius:99px;box-shadow:inset 0 1px 3px rgba(0,0,0,.25),inset 0 0 0 .5px rgba(255,255,255,.1)}
+html:root .seg button,html:root .tabs button{border-radius:99px;transition:transform .5s var(--lq-spring),background .35s var(--lq-smooth),color .25s}
+html:root .seg button.on,html:root .tabs button.on{background:var(--lq-fill-hi);box-shadow:var(--lq-edge),0 4px 12px -6px rgba(0,0,0,.45)}
+html:root .seg button:active,html:root .tabs button:active{transform:scale(.94)}
+
+/* ---------- 3. tombol: kaca berwarna (utama) & kaca bening (ghost) ---------- */
+html:root .btn{border:0;border-radius:99px;position:relative;overflow:hidden;
+  transition:transform .55s var(--lq-spring),filter .25s,box-shadow .4s var(--lq-smooth)}
+html:root .btn.go,html:root .btn:not(.ghost):not(.red):not(.sm.ghost){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -8px 14px -8px rgba(0,0,0,.35),0 10px 22px -10px color-mix(in srgb,var(--ac) 75%,transparent)}
+html:root .btn.go::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.34),transparent 52%)}
+html:root .btn.ghost{background:var(--lq-fill-hi);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);
+  color:var(--tx);box-shadow:var(--lq-edge),0 6px 14px -8px rgba(0,0,0,.4)}
+html:root .btn:active{transform:scale(.93);transition-duration:.12s}
+@media(hover:hover){html:root .btn:hover{transform:translateY(-1px)}html:root .btn:active{transform:scale(.93)}}
+
+/* ---------- 4. kolom input + dropdown (tombol & daftar pilihan) ---------- */
+html:root input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([hidden]),
+html:root textarea,html:root select,html:root .sel-btn{
+  background:var(--lq-field);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);
+  border:0;border-radius:16px;
+  box-shadow:inset 0 1.5px 4px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.1);
+  transition:box-shadow .45s var(--lq-smooth),background .3s,transform .5s var(--lq-spring)}
+[data-theme=light] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+[data-theme=light] textarea,[data-theme=light] select,[data-theme=light] .sel-btn{
+  box-shadow:inset 0 1.5px 4px rgba(60,80,150,.18),inset 0 0 0 .5px rgba(70,90,160,.16),0 1px 0 rgba(255,255,255,.9)}
+html:root input:focus,html:root textarea:focus,html:root .sel-btn:focus-visible,html:root .sel-btn.open{
+  background:var(--lq-fill-hi);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px color-mix(in srgb,var(--ac) 70%,transparent),0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent),0 10px 24px -12px color-mix(in srgb,var(--ac) 60%,transparent)}
+html:root .sel-btn:active{transform:scale(.975)}
+html:root input[type=file]::file-selector-button{border:0;border-radius:99px;padding:6px 14px;margin-right:12px;color:var(--tx);cursor:pointer;font:inherit;font-weight:600;
+  background:var(--lq-fill-hi);box-shadow:var(--lq-edge);transition:transform .4s var(--lq-spring)}
+
+/* daftar pilihan: kaca penuh, mekar dari tombolnya dengan spring */
+html:root .sel-m{
+  background:var(--lq-fill)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(2.2) brightness(1.1)!important;backdrop-filter:blur(30px) saturate(2.2) brightness(1.1)!important;
+  border:0!important;border-radius:22px;padding:6px;
+  box-shadow:var(--lq-edge),0 28px 60px -20px rgba(2,6,18,.8),0 4px 12px -4px rgba(2,6,18,.4)!important;
+  transform-origin:var(--so-x,24px) 0;transform:translate3d(0,-10px,0) scale(.82);opacity:0;
+  transition:transform .52s var(--lq-spring),opacity .2s linear}
+html:root .sel-m[data-o=up]{transform-origin:var(--so-x,24px) 100%;transform:translate3d(0,10px,0) scale(.82)}
+html:root .sel-m.in{transform:none;opacity:1}
+html:root .sel-m.out{transform:scale(.9);opacity:0;transition:transform .2s cubic-bezier(.4,0,.9,.6),opacity .16s linear}
+html:root .sel-o{border-radius:16px;padding:12px 14px;transition:background-color .2s,transform .45s var(--lq-spring)}
+html:root .sel-o:hover,html:root .sel-o:focus-visible{background:rgba(255,255,255,.14)}
+[data-theme=light] .sel-o:hover,[data-theme=light] .sel-o:focus-visible{background:rgba(255,255,255,.7)}
+html:root .sel-o:active{transform:scale(.96);background:rgba(255,255,255,.2)}
+html:root .sel-o.on{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+
+/* ---------- 5. bar atas, drawer, menu profil, dialog ---------- */
+html:root .nav{background:var(--lq-nav);-webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur)}
+html.lg-refract:root .nav{-webkit-backdrop-filter:none;backdrop-filter:var(--lg-filter,blur(0px)) blur(3px) saturate(1.9) brightness(1.05)}
+html:root .nav.sc{background:color-mix(in srgb,var(--lq-nav) 60%,var(--g-tint2))}
+html:root .dr,html:root .pm{background:var(--lq-fill);-webkit-backdrop-filter:blur(32px) saturate(2.2) brightness(1.1);backdrop-filter:blur(32px) saturate(2.2) brightness(1.1);box-shadow:var(--lq-edge),0 30px 70px -24px rgba(2,6,18,.85)}
+html.lg-refract:root .dr,html.lg-refract:root .pm{-webkit-backdrop-filter:none;backdrop-filter:var(--lg-filter,blur(0px)) blur(8px) saturate(2) brightness(1.08)}
+html:root .dr-it,html:root .pm-it{border-radius:16px}
+html:root .dr-it.on{background:var(--lq-fill-hi);box-shadow:var(--lq-edge)}
+html:root dialog{background:var(--lq-fill);-webkit-backdrop-filter:blur(34px) saturate(2.2) brightness(1.1);backdrop-filter:blur(34px) saturate(2.2) brightness(1.1);
+  border:0;border-radius:30px;box-shadow:var(--lq-edge),0 40px 90px -30px rgba(2,6,18,.9);
+  transform:scale(.9) translate3d(0,14px,0);opacity:0;transition:transform .55s var(--lq-spring),opacity .25s linear,overlay .4s allow-discrete,display .4s allow-discrete}
+html:root dialog[open]{transform:none;opacity:1}
+@starting-style{html:root dialog[open]{transform:scale(.9) translate3d(0,14px,0);opacity:0}}
+html:root dialog::backdrop{background:rgba(3,6,16,.34);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);transition:opacity .35s linear}
+html:root .dr-sw,html:root .pm-sw{background:var(--lq-field);box-shadow:inset 0 1px 3px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(255,255,255,.14);transition:background .45s var(--lq-smooth)}
+html:root .dr-sw i,html:root .pm-sw i{transition:transform .55s var(--lq-spring),width .3s var(--lq-smooth);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.35)}
+html:root .dr-sw:active i,html:root .pm-sw:active i{width:calc(1.25 * var(--sw-k,20px))}
+
+/* tombol bulat kecil: kaca bening dengan pantulan */
+html:root .nb,html:root .lgb,html:root .ib{background:var(--lq-fill-hi);-webkit-backdrop-filter:var(--lq-blur-lo);backdrop-filter:var(--lq-blur-lo);border:0;
+  box-shadow:var(--lq-edge),0 4px 10px -5px rgba(0,0,0,.45);transition:transform .55s var(--lq-spring),background .3s}
+html:root .nb:active,html:root .lgb:active{transform:scale(.86)}
+
+/* tabel & blok kode ikut berkaca */
+html:root .tw{border-radius:20px;overflow:auto}
+html:root pre,html:root .mono-box{background:var(--lq-field);border-radius:16px;box-shadow:inset 0 1.5px 4px rgba(0,0,0,.28),inset 0 0 0 .5px rgba(255,255,255,.12)}
+
+/* ---------- 6. HERO: video menembus bar atas, jelas di mode terang ---------- */
+html:root .herobox{margin-top:-78px;border-bottom:0}
+html:root .herobox .hero{padding-top:calc(78px + 76px)}
+@media(max-width:600px){html:root .herobox .hero{padding-top:calc(78px + 56px)}}
+html:root .hv.on video{opacity:.78}
+html:root[data-theme=light] .hv.on video{opacity:.95;filter:saturate(1.12) contrast(1.04)}
+html:root .hv::after{background:
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 22%,transparent) 0%,transparent 34%,color-mix(in srgb,var(--bg) 40%,transparent) 74%,var(--bg) 100%),
+  radial-gradient(90% 60% at 18% 36%,color-mix(in srgb,var(--bg) 40%,transparent),transparent 70%)}
+html:root[data-theme=light] .hv::after{background:
+  linear-gradient(180deg,rgba(255,255,255,.04) 0%,transparent 40%,color-mix(in srgb,var(--bg) 34%,transparent) 78%,var(--bg) 100%),
+  radial-gradient(80% 55% at 16% 40%,rgba(255,255,255,.34),transparent 70%)}
+/* teks hero di mode terang tetap terbaca di atas video yang terang */
+html:root[data-theme=light] .hero h1{text-shadow:0 1px 18px rgba(255,255,255,.7)}
+html:root[data-theme=light] .hero .lead{color:color-mix(in srgb,var(--tx) 82%,transparent);text-shadow:0 1px 14px rgba(255,255,255,.75)}
+
+/* ---------- 7. animasi ganti tema: lingkaran membesar dari tombol (seperti di video) ---------- */
+html[data-vt=theme]::view-transition-old(root),html[data-vt=theme]::view-transition-new(root){animation:none!important;mix-blend-mode:normal;transform:none}
+html[data-vt=theme]::view-transition-old(root){z-index:1}
+html[data-vt=theme]::view-transition-new(root){z-index:2}
+html[data-vt=theme]::view-transition-group(root){animation-duration:0s}
+
+/* ---------- 8. sentuhan iOS di mana-mana ---------- */
+html:root a,html:root button,html:root [role=button],html:root summary,html:root label{-webkit-tap-highlight-color:transparent}
+html:root ::selection{background:color-mix(in srgb,var(--ac) 35%,transparent)}
+html{scrollbar-width:thin;scrollbar-color:rgba(160,170,200,.4) transparent}
+@media(prefers-reduced-motion:reduce){html:root::before{animation:none}html:root .sel-m,html:root dialog{transition-duration:.01s!important}}
+@media(prefers-reduced-transparency:reduce){
+  html:root .card,html:root .panel,html:root .stat,html:root .plan,html:root .pcard,html:root .sel-m,html:root dialog,html:root .dr,html:root .pm{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}}

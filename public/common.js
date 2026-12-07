@@ -36,10 +36,10 @@ const ZOOM = () => parseFloat(root.style.zoom) || 1
 const IS_MOB = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 820
 const clampScale = (v) => { v = Number(v); return Number.isFinite(v) ? Math.min(130, Math.max(70, Math.round(v))) : 100 }
 const applyScale = (cfg) => {
-  const s = (clampScale(IS_MOB ? cfg.m : cfg.d) / 100) * (IS_MOB ? 0.92 : 0.95)   /* baseline compact ala apple.com; slider admin 100% = baseline */
+  const s = clampScale(IS_MOB ? cfg.m : cfg.d) / 100
   if (IS_MOB) {
     const vp = document.querySelector('meta[name=viewport]'); if (!vp) return
-    vp.content = `width=${Math.round(Math.min(screen.width, screen.height) / s)}, initial-scale=${s}`
+    vp.content = s === 1 ? 'width=device-width, initial-scale=1' : `width=${Math.round(Math.min(screen.width, screen.height) / s)}, initial-scale=${s}`
   } else root.style.zoom = s === 1 ? '' : s
 }
 if (self === top) {
@@ -50,7 +50,7 @@ if (self === top) {
     applyScale(cfg)
   }).catch(() => {})
 } else {
-  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.arvoScale) root.style.zoom = (clampScale(e.data.arvoScale) / 100) * (matchMedia('(pointer:coarse)').matches ? 0.92 : 0.95) })
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.arvoScale) root.style.zoom = clampScale(e.data.arvoScale) / 100 === 1 ? '' : clampScale(e.data.arvoScale) / 100 })
 }
 
 /* Logo Arvo (huruf A + R) hasil tracing logo asli ke vektor. Sama dengan /logo.svg; fill=currentColor supaya ikut warna tile. */
@@ -178,11 +178,20 @@ const syncTheme = () => {
   const sw = $('#drtheme'); if (sw) { sw.setAttribute('aria-checked', dark); sw.querySelector('b').textContent = dark ? 'Dark' : 'Light' }
   const pw = $('#pmtheme'); if (pw) { pw.setAttribute('aria-checked', dark); pw.querySelector('b').textContent = dark ? 'Gelap' : 'Terang' }
 }
-const toggleTheme = () => {
+const toggleTheme = (ev) => {
   const swap = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', root.dataset.theme); syncTheme() }
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return swap()
+  /* lingkaran tema baru membesar dari tombol yang ditekan sampai menutup seluruh layar */
+  const src = (ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect) ? ev.currentTarget : $('#theme')
+  const b = src.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
   root.dataset.vt = 'theme'
-  document.startViewTransition(swap).finished.finally(() => delete root.dataset.vt)
+  const vt = document.startViewTransition(swap)
+  vt.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+    { duration: 640, easing: 'cubic-bezier(.32,.72,0,1)', pseudoElement: '::view-transition-new(root)' }
+  )).catch(() => {})
+  vt.finished.finally(() => delete root.dataset.vt)
 }
 $('#theme').onclick = toggleTheme
 $('#drtheme').onclick = toggleTheme
@@ -477,6 +486,7 @@ try { if (!sessionStorage.getItem('pv')) { sessionStorage.setItem('pv', '1'); fe
     const below = innerHeight - r.bottom - 12, up = below < mh && r.top > below
     m.style.width = Math.min(w, innerWidth - 16) + 'px'
     m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'
+    m.style.setProperty('--so-x', Math.round(r.left + Math.min(r.width, w) / 2 - parseFloat(m.style.left)) + 'px')
     m.style.top = (up ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px'
     if (up) m.dataset.o = 'up'
     m.style.maxHeight = Math.max(120, up ? r.top - 14 : below) + 'px'
