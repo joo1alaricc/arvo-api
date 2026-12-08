@@ -221,3 +221,6 @@ html .nav{box-shadow:inset 1.5px 1.5px 2px -1px var(--g-hi),inset -1.5px -1.5px 
 html .pm,html .dr{background:rgba(14,18,34,.44)}
 [data-theme=light] html .pm,html[data-theme=light] .pm,html[data-theme=light] .dr{background:rgba(255,255,255,.5)}
 html .pm{padding-bottom:12px}
+
+/* lens (kotak kaca bertepi pelangi) dihapus */
+html .lens{display:none!important}

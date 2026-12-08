@@ -179,7 +179,7 @@
   if (nav) {
     glass(nav, 27, 20, 27)
     const links = $('.links', nav)
-    if (links) topLens = makeLens(links, $$('a', links), 'top')
+    /* lens (kotak kaca pelangi) dihapus */
     const mk = (n, f) => $$(n, nav).forEach(f)
     mk('.nb', (b) => b.classList.add('lgb'))
     addEventListener('scroll', () => nav.classList.toggle('sc', scrollY > 6), { passive: true })
