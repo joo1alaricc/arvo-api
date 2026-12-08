@@ -224,3 +224,42 @@ html .pm{padding-bottom:12px}
 
 /* lens (kotak kaca bertepi pelangi) dihapus */
 html .lens{display:none!important}
+
+/* ===== v9: menu terbaca + ikon gaya iOS ===== */
+html:root .dr,html:root .pm,html.lg-refract:root .dr,html.lg-refract:root .pm{
+  -webkit-backdrop-filter:blur(9px) saturate(1.5) brightness(1.04)!important;backdrop-filter:blur(9px) saturate(1.5) brightness(1.04)!important;
+  background:linear-gradient(160deg,rgba(30,38,68,.40),rgba(14,18,36,.50))!important}
+html[data-theme=light]:root .dr,html[data-theme=light]:root .pm{background:linear-gradient(160deg,rgba(255,255,255,.52),rgba(244,246,252,.6))!important}
+html:root .pm-ic,html:root .dr-ic,html:root .dr-gic{width:30px;height:30px;border-radius:8.5px;color:#fff!important;
+  background:linear-gradient(180deg,var(--ic1,#8E8E96),var(--ic2,#636368))!important;
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.1),0 1.5px 4px -1px rgba(0,0,0,.35)!important}
+html:root .pm-ic svg,html:root .dr-ic svg,html:root .dr-gic svg{width:18px;height:18px;filter:none!important;stroke-width:2.1}
+html:root .dr-out .dr-ic svg{stroke:#fff}
+html:root .dr-it.on .dr-ic,html:root .pm-it.out .pm-ic{color:#fff!important}
+html:root .dr-gic{width:26px;height:26px;border-radius:7.5px}html:root .dr-gic svg{width:16px;height:16px}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=home]){--ic1:#4DA6FF;--ic2:#0A7AFF}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=grid]){--ic1:#7D7BFF;--ic2:#5856D6}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=bag]){--ic1:#FFB340;--ic2:#FF9500}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=list]){--ic1:#A1A1A8;--ic2:#78787F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=help]){--ic1:#5FD97F;--ic2:#30B94F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=play]){--ic1:#FF6482;--ic2:#FF2D55}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=bolt]){--ic1:#FFD84D;--ic2:#FFB800}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=upload]){--ic1:#5AC8FA;--ic2:#1AA7EC}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=key]){--ic1:#C77DFF;--ic2:#AF52DE}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=trend]){--ic1:#5FD97F;--ic2:#30B94F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=msg]){--ic1:#5FD97F;--ic2:#30B94F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=server]){--ic1:#8E8E96;--ic2:#636368}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=compass]){--ic1:#4DA6FF;--ic2:#0A7AFF}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=code]){--ic1:#7D7BFF;--ic2:#5856D6}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=tool]){--ic1:#A1A1A8;--ic2:#78787F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=user]){--ic1:#4DA6FF;--ic2:#0A7AFF}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=userc]){--ic1:#4DA6FF;--ic2:#0A7AFF}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=cog]){--ic1:#A1A1A8;--ic2:#78787F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=shieldk]){--ic1:#5FD97F;--ic2:#30B94F}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=bars]){--ic1:#FFB340;--ic2:#FF9500}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=star]){--ic1:#FFD84D;--ic2:#FFB800}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=palette]){--ic1:#FF6482;--ic2:#FF2D55}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=logout]){--ic1:#FF6B63;--ic2:#FF3B30}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=login]){--ic1:#4DA6FF;--ic2:#0A7AFF}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=shield]){--ic1:#FFB340;--ic2:#FF9500}
+:is(.pm-ic,.dr-ic,.dr-gic):has(svg[data-n=copy]){--ic1:#A1A1A8;--ic2:#78787F}

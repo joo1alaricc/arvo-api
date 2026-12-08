@@ -5,6 +5,7 @@
   const doc = document, LG = window.LiquidGlass
   const ROW = '.dr-it,.dr-gh,.dr-row,.pm-it,.sel-o'
   const attach = (box, scroller = box) => {
+    return   // lensa pelangi dinonaktifkan
     if (!box || box._lq) return
     box._lq = true
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative'
