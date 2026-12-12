@@ -132,11 +132,11 @@ Object.assign(NI, {   /* gaya SF Symbols: glyph solid berujung bulat */
 })
 const ni = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true" data-n="${n}">${NI[n]}</svg>`
 const DR_GROUPS = [   /* [judul grup, ikon, [[href, label, ikon], ...]] */
-  ['Utama', 'compass', [['/', 'Beranda', 'home'], ['/dashboard.html', 'Dashboard', 'grid'], ['/#paket', 'Paket', 'bag'], ['/#cara', 'Cara kerja', 'list'], ['/#faq', 'FAQ', 'help']]],
+  ['Utama', 'compass', [['/', 'Beranda', 'home'], ['/dashboard.html', 'Dashboard', 'grid'], ['/pricing', 'Paket', 'bag'], ['/#cara', 'Cara kerja', 'list'], ['/#faq', 'FAQ', 'help']]],
   ['Developer', 'code', [['/playground.html', 'Playground', 'play']]],
   ['Tools', 'tool', [['/am', 'Aktivasi AM', 'bolt'], ['/uploader', 'Uploader', 'upload'], ['/netflix', 'Netflix Token Generator', 'key'], ['/smm', 'Layanan SMM', 'trend'], ['/otp', 'Layanan OTP', 'msg'], ['/pterodactyl', 'Panel Pterodactyl', 'server']]],
 ]
-const LINKS = [['/dashboard.html', 'Dashboard', 'grid'], ['/#paket', 'Paket', 'bag'], ['/#cara', 'Cara kerja', 'list'], ['/playground.html', 'Playground', 'play'], ['/am', 'Aktivasi AM', 'bolt'], ['/uploader', 'Uploader', 'upload'], ['/netflix', 'Netflix Token', 'key'], ['/smm', 'Layanan SMM', 'trend'], ['/otp', 'Layanan OTP', 'msg'], ['/#faq', 'FAQ', 'help']]
+const LINKS = [['/dashboard.html', 'Dashboard', 'grid'], ['/pricing', 'Paket', 'bag'], ['/#cara', 'Cara kerja', 'list'], ['/playground.html', 'Playground', 'play'], ['/am', 'Aktivasi AM', 'bolt'], ['/uploader', 'Uploader', 'upload'], ['/netflix', 'Netflix Token', 'key'], ['/smm', 'Layanan SMM', 'trend'], ['/otp', 'Layanan OTP', 'msg'], ['/#faq', 'FAQ', 'help']]
 
 /* header & footer dipakai semua halaman */
 document.body.insertAdjacentHTML('afterbegin', `<header class="nav"><div class="wrap nav-in">
@@ -400,7 +400,7 @@ const initProfileMenu = (user, who, doLogout) => {
   </div>
   <div class="pm-sec">
     ${it('/dashboard.html', 'bars', 'Dashboard', 'Lihat statistik')}
-    ${it('/#paket', 'star', 'Kelola Paket', 'Kelola langganan &amp; kuota harian')}
+    ${it('/pricing', 'star', 'Kelola Paket', 'Kelola langganan &amp; kuota harian')}
     ${who.is_admin ? it('/admin.html', 'shield', 'Admin', 'Panel pengelola') : ''}
     <div class="pm-it" role="none"><span class="pm-ic">${ni('palette')}</span><span class="pm-tx"><b>Tema</b></span>
       <button type="button" class="pm-sw" id="pmtheme" role="switch" aria-checked="${dark}" aria-label="Mode gelap"><i></i><b>${dark ? 'Gelap' : 'Terang'}</b></button></div>

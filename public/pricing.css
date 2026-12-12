@@ -1,0 +1,22 @@
+/* pricing.css: halaman /pricing (khusus pembelian paket). Kartu memakai class .plan yang sama dengan beranda, jadi ikut tema aktif. */
+.pr{padding-top:28px;padding-bottom:48px}
+.pr .kicker{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font:500 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pr .kicker i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pr h1{margin:14px 0 8px;font-size:clamp(30px,7vw,48px);letter-spacing:-.03em}
+.pr .lead{max-width:56ch;color:var(--mut)}
+.pr-note{margin:16px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--mut)}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:24px;align-items:stretch}
+.pr-grid>.sub,.pr-grid>.err{grid-column:1/-1}
+.pr-grid .plan{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;cursor:default;transform:none}
+.pr-grid .plan:hover{transform:translateY(-2px)}
+.pr-grid .plan ul{flex:1}
+.pr-grid .plan .btn{width:100%;margin-top:6px}
+.pr-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:36px;padding:0;list-style:none;counter-reset:s}
+.pr-steps li{counter-increment:s;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:13.5px;color:var(--mut)}
+.pr-steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin-bottom:8px;border-radius:50%;background:var(--ac);color:var(--acx);font:700 12px 'JetBrains Mono',monospace}
+.pr-steps b{display:block;color:var(--tx);margin-bottom:2px}
+.pr h2{margin-top:36px;font-size:20px}
+.pr details{border-bottom:1px solid var(--line);padding:12px 0}.pr summary{cursor:pointer;font-weight:600}.pr details p{margin-top:6px;color:var(--mut);font-size:13.5px}
+.pr-grid .plan .tag{align-self:flex-start;width:auto}
+.pr-grid .plan .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pr-grid .plan .chips input{width:72px;padding:6px 10px;margin:0}

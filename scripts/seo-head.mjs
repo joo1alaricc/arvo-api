@@ -11,6 +11,7 @@ const PAGES = {
     'index.html': { path: '/', title: 'Arvo API - API Gateway Indonesia untuk Downloader, AI & Tools', desc: 'Arvo API: REST API simpel dan cepat untuk downloader (TikTok, Instagram, YouTube, Spotify), AI, dan maker. Coba gratis, upgrade ke Premium atau VIP kapan saja, bayar via QRIS.', index: true, ld: true },
     'playground.html': { path: '/playground', title: 'Playground - Coba Endpoint Arvo API Langsung dari Browser', desc: 'Coba semua endpoint Arvo API langsung dari browser: isi parameter, lihat contoh kode cURL, JavaScript, Python, PHP, dan response-nya secara real-time.', index: true },
     'dashboard.html': { path: '/dashboard', title: 'Dashboard - Statistik Arvo API Secara Langsung', desc: 'Statistik Arvo API secara langsung: jumlah request, pengguna, endpoint, dan uptime server.', index: true },
+    'pricing.html': { path: '/pricing', title: 'Paket & Harga - Arvo API', desc: 'Pilih paket Premium atau VIP Arvo API. Harga dihitung per hari, bayar lewat QRIS, paket aktif otomatis setelah pembayaran terkonfirmasi.', index: true },
     'login.html': { path: '/login', title: 'Masuk · Arvo API', desc: 'Masuk atau daftar akun Arvo API untuk mendapatkan API key.', index: false },
     'profile.html': { path: '/profile', title: 'Profil · Arvo API', desc: 'Kelola API key, whitelist IP, dan riwayat pemakaian akun Arvo API.', index: false },
     'admin.html': { path: '/admin', title: 'Admin · Arvo API', desc: 'Panel pengelola Arvo API.', index: false },

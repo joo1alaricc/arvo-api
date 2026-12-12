@@ -218,3 +218,8 @@ Admin bisa mengganti tema seluruh situs lewat **Dashboard Admin > Tampilan > Tem
 Cara kerja: pilihan disimpan di pengaturan `ui` (field `theme`), pengunjung menerimanya lewat `/api/ui`, lalu `theme.js` memasang `data-skin` di `<html>`.
 Untuk `mono`, `glass.css`, `ios.css`, `liquid.css` dan `liquid-lens.css` dimatikan dan `mono.css` yang berlaku.
 Menambah tema baru: tambahkan nama di `THEMES` (`src/utils/store.js` dan `public/admin3.js`), buat `<nama>.css` yang diawali `html[data-skin=<nama>]`, lalu daftarkan di `theme.js`.
+
+## Halaman /pricing
+
+`/pricing` (file `public/pricing.html`, `pricing.js`, `pricing.css`) adalah halaman khusus pembelian paket: daftar paket dari `/api/billing/plans`, pilih durasi atau permanen, konfirmasi, lalu bayar QRIS lewat `/api/billing/orders`.
+Belum login akan diarahkan ke `/login.html?next=/pricing`. Menu "Paket" di drawer/profil dan tombol "Lihat paket" di beranda menuju halaman ini.
