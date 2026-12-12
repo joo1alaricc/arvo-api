@@ -17,7 +17,7 @@ const copy = (t, b) => navigator.clipboard.writeText(t).then(() => { const sp = 
 const say = (el, t, bad) => { el.textContent = t; el.className = 'msg' + (bad ? ' err' : '') }
 
 const root = document.documentElement
-root.dataset.theme = localStorage.getItem('theme') || 'dark'
+root.dataset.theme = localStorage.getItem('theme') || (root.dataset.skin === 'mono' ? 'light' : 'dark')   // Monochrome: bawaan terang
 
 /* Warna bar atas browser (Chrome Android, Safari, PWA) mengikuti tema situs: gelap = hitam, terang = putih keabu (sama dengan --bg). Ganti '#f4f6fb' jadi '#ffffff' kalau mau putih murni. */
 const BAR_COLOR = { dark: '#0d1016', light: '#f4f6fb' }

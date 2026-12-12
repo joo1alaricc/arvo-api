@@ -8,6 +8,7 @@
     if (s !== 'mono') s = 'glass'
     d.dataset.skin = s
     if (s === 'mono') {
+      var f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Anton&display=swap'; document.head.appendChild(f)
       var off = /(^|\/)(glass|ios|liquid|liquid-lens|liquid-fx)\.css(\?|$)/
       document.querySelectorAll('link[rel=stylesheet]').forEach(function (l) { if (off.test(l.getAttribute('href') || '')) l.disabled = true })
     }

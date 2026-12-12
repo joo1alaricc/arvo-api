@@ -99,7 +99,9 @@ V.tampilan = async function () {
   const PAGES = [['/', 'Beranda'], ['/dashboard.html', 'Dashboard'], ['/playground.html', 'Playground']]
   const slider = (k, t, sub) => `<div class="cx-r" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>${t}</b><div class="sub" style="font-size:12px;margin:2px 0 0">${sub}</div></div>
     <input type="range" min="70" max="130" step="5" data-sc="${k}" value="${S[k]}" style="flex:2;min-width:160px"><b data-scv="${k}" style="min-width:48px;text-align:right">${S[k]}%</b></div>`
-  out().innerHTML = `<h1>Tampilan</h1><p class="sub">Atur skala ukuran seluruh situs. 100% = ukuran asli, di bawah 100% semuanya lebih kecil, di atas 100% lebih besar. Geser slider dan lihat hasilnya di pratinjau, lalu klik Simpan supaya berlaku untuk semua pengunjung.</p>
+  out().innerHTML = `<h1>Tampilan</h1><p class="sub">Pilih tema dan atur skala ukuran seluruh situs. 100% = ukuran asli, di bawah 100% semuanya lebih kecil, di atas 100% lebih besar. Geser slider dan lihat hasilnya di pratinjau, lalu klik Simpan supaya berlaku untuk semua pengunjung.</p>
+  <div class="panel"><h3>Tema</h3>
+    <div id="th-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${THEMES.map(([k, t, sub]) => `<button type="button" class="btn ghost" data-th="${k}" style="flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%;margin:0;padding:12px"><b>${t}</b><span class="sub" style="font-size:12px;font-weight:400;margin:0">${sub}</span></button>`).join('')}</div></div>
   <div class="panel"><h3>Skala ukuran web</h3>
     ${slider('m', 'HP', 'Layar sentuh / ponsel')}${slider('d', 'Desktop', 'Laptop & komputer')}
     <div class="row" style="margin-top:10px"><button class="btn go" id="sc-save">Simpan</button><button class="btn ghost" id="sc-reset">Kembalikan ke 100%</button></div></div>
