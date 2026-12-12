@@ -207,3 +207,14 @@ Catatan: kalau upstream memblokir IP Cloudflare itu sendiri, UA saja tidak cukup
 
 - `public/splash.js` + blok `#splash` di `index.html`: layar pembuka, tampil saat web dibuka/di-refresh (bukan saat pindah dari halaman lain di situs).
 - `public/welcome.js`: popup sambutan, `POPUP_DELAY` ms setelah splash selesai, `POPUP_ONCE = false` = muncul tiap refresh.
+
+## Tema situs (Dashboard Admin > Tampilan)
+
+Admin bisa mengganti tema seluruh situs lewat **Dashboard Admin > Tampilan > Tema**, dengan pratinjau langsung sebelum disimpan:
+
+- **Liquid Glass** (bawaan): kaca bening, blur, tepi berkilau.
+- **Monochrome**: hitam-putih, datar, garis tipis. Mendukung mode Gelap & Terang.
+
+Cara kerja: pilihan disimpan di pengaturan `ui` (field `theme`), pengunjung menerimanya lewat `/api/ui`, lalu `theme.js` memasang `data-skin` di `<html>`.
+Untuk `mono`, `glass.css`, `ios.css`, `liquid.css` dan `liquid-lens.css` dimatikan dan `mono.css` yang berlaku.
+Menambah tema baru: tambahkan nama di `THEMES` (`src/utils/store.js` dan `public/admin3.js`), buat `<nama>.css` yang diawali `html[data-skin=<nama>]`, lalu daftarkan di `theme.js`.

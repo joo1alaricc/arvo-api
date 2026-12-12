@@ -2,6 +2,7 @@
    Lensa berpindah (spring) ke baris yang sedang disentuh, memakai refraksi dari glass.js. */
 (() => {
   'use strict'
+  if (document.documentElement.dataset.skin === 'mono') return   // tema Monochrome: tanpa lensa kaca
   const doc = document, LG = window.LiquidGlass
   const ROW = '.dr-it,.dr-gh,.dr-row,.pm-it,.sel-o'
   const attach = (box, scroller = box) => {

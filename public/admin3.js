@@ -94,7 +94,8 @@ Object.assign(MENU, { tampilan: ['Tampilan', 'image'] })
 SUPER_ONLY.push('tampilan')
 V.tampilan = async function () {
   const d = await api('/admin/ui')
-  const S = { d: d.scale, m: d.scale_mobile, dev: 'm', page: '/' }
+  const S = { d: d.scale, m: d.scale_mobile, dev: 'm', page: '/', theme: d.theme === 'mono' ? 'mono' : 'glass' }
+  const THEMES = [['glass', 'Liquid Glass', 'Kaca bening, blur, tepi berkilau'], ['mono', 'Monochrome', 'Hitam-putih, datar, garis tipis']]
   const PAGES = [['/', 'Beranda'], ['/dashboard.html', 'Dashboard'], ['/playground.html', 'Playground']]
   const slider = (k, t, sub) => `<div class="cx-r" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>${t}</b><div class="sub" style="font-size:12px;margin:2px 0 0">${sub}</div></div>
     <input type="range" min="70" max="130" step="5" data-sc="${k}" value="${S[k]}" style="flex:2;min-width:160px"><b data-scv="${k}" style="min-width:48px;text-align:right">${S[k]}%</b></div>`
@@ -117,14 +118,16 @@ V.tampilan = async function () {
   const marks = () => {
     out().querySelectorAll('[data-dev]').forEach((b) => b.classList.toggle('go', b.dataset.dev === S.dev))
     out().querySelectorAll('[data-pg]').forEach((b) => b.classList.toggle('go', b.dataset.pg === S.page))
+    out().querySelectorAll('[data-th]').forEach((b) => { const on = b.dataset.th === S.theme; b.classList.toggle('go', on); b.setAttribute('aria-pressed', on) })
   }
-  const load = () => { fr.src = S.page }
+  const load = () => { fr.src = S.page + '?skin=' + S.theme }
   fr.onload = post
   out().querySelectorAll('[data-sc]').forEach((r) => (r.oninput = () => {
     const k = r.dataset.sc; S[k] = +r.value; $(`[data-scv="${k}"]`).textContent = r.value + '%'
     if (S.dev !== k) { S.dev = k; fit(); marks() }
     post()
   }))
+  $('#th-list').onclick = (e) => { const b = e.target.closest('[data-th]'); if (!b || b.dataset.th === S.theme) return; S.theme = b.dataset.th; marks(); load() }
   $('#sc-dev').onclick = (e) => { const b = e.target.closest('[data-dev]'); if (!b) return; S.dev = b.dataset.dev; fit(); marks(); post() }
   $('#sc-pg').onclick = (e) => { const b = e.target.closest('[data-pg]'); if (!b) return; S.page = b.dataset.pg; marks(); load() }
   $('#sc-reset').onclick = () => {
@@ -135,10 +138,14 @@ V.tampilan = async function () {
   $('#sc-save').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true
     try {
-      const r = await put('/admin/ui', { scale: S.d, scale_mobile: S.m })
+      const r = await put('/admin/ui', { scale: S.d, scale_mobile: S.m, theme: S.theme })
       const cfg = { d: r.scale, m: r.scale_mobile }
       try { localStorage.setItem('uiscale', JSON.stringify(cfg)) } catch {}
-      applyScale(cfg); toast('Skala tampilan disimpan')
+      applyScale(cfg); toast('Tampilan disimpan')
+      const skin = r.theme === 'mono' ? 'mono' : 'glass'
+      let changed = false
+      try { changed = localStorage.getItem('skin') !== skin || root.dataset.skin !== skin; localStorage.setItem('skin', skin) } catch {}
+      if (changed) setTimeout(() => location.reload(), 500)   // panel admin ikut berganti tema
     } catch (er) { toast(er.message) }
     b.disabled = false
   }

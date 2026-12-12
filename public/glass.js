@@ -9,6 +9,7 @@
 (() => {
   'use strict'
   const doc = document, root = doc.documentElement
+  if (root.dataset.skin === 'mono') return   // tema Monochrome: tanpa refraksi/lensa kaca
   const NS = 'http://www.w3.org/2000/svg'
   const ua = navigator.userAgent
   const CAN_REFRACT = /Chrome\/|Chromium\//.test(ua) && !/CriOS|FxiOS/.test(ua) &&

@@ -6,6 +6,7 @@ const BOOT_AT = Date.now()
 
 const DAY = 864e5
 const GRACE = 10 * 60 * 1000
+const THEMES = ['glass', 'mono']   // tema situs yang bisa dipilih admin (Dashboard Admin > Tampilan)
 const fail = (status, error, message) => ({ ok: false, status, error, message })
 /* JSON.parse yang tidak pernah melempar error: data lama/korup (NULL, teks rusak) jatuh ke nilai bawaan, bukan membuat seluruh request 500. */
 const jparse = (v, d) => { try { const x = JSON.parse(v); return x ?? d } catch { return d } }
@@ -996,14 +997,14 @@ export class StoreDO extends DurableObject {
     getQrisStatic() { return this.setting('qris_static', null) }
     setQrisStatic(payload) { this.saveSetting('qris_static', payload); return { ok: true } }
 
-    /* ---------- skala tampilan situs (diatur admin): scale = desktop, scale_mobile = HP; 70-130 persen ---------- */
+    /* ---------- tampilan situs (diatur admin): scale = desktop, scale_mobile = HP (70-130 persen), theme = 'glass' (Liquid Glass) atau 'mono' (Monochrome) ---------- */
     uiCfg() {
         const d = this.setting('ui', null) || {}, n = (v) => { v = Number(v); return Number.isFinite(v) ? Math.min(130, Math.max(70, Math.round(v))) : 100 }
-        return { scale: n(d.scale), scale_mobile: n(d.scale_mobile) }
+        return { scale: n(d.scale), scale_mobile: n(d.scale_mobile), theme: THEMES.includes(d.theme) ? d.theme : 'glass' }
     }
     adminSaveUi(b) {
         const cur = this.uiCfg(), n = (v, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(130, Math.max(70, Math.round(v))) : d }
-        const v = { scale: n(b?.scale, cur.scale), scale_mobile: n(b?.scale_mobile, cur.scale_mobile) }
+        const v = { scale: n(b?.scale, cur.scale), scale_mobile: n(b?.scale_mobile, cur.scale_mobile), theme: THEMES.includes(b?.theme) ? b.theme : cur.theme }
         this.saveSetting('ui', v)
         return { ok: true, ...v }
     }

@@ -21,10 +21,12 @@ root.dataset.theme = localStorage.getItem('theme') || 'dark'
 
 /* Warna bar atas browser (Chrome Android, Safari, PWA) mengikuti tema situs: gelap = hitam, terang = putih keabu (sama dengan --bg). Ganti '#f4f6fb' jadi '#ffffff' kalau mau putih murni. */
 const BAR_COLOR = { dark: '#0d1016', light: '#f4f6fb' }
+const BAR_MONO = { dark: '#000000', light: '#ffffff' }   // tema Monochrome
 const paintBar = () => {
   let m = document.querySelector('meta[name="theme-color"]')
   if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m) }
-  m.content = BAR_COLOR[root.dataset.theme] || BAR_COLOR.dark
+  const bc = root.dataset.skin === 'mono' ? BAR_MONO : BAR_COLOR
+  m.content = bc[root.dataset.theme] || bc.dark
 }
 paintBar()
 root.classList.add('js')
@@ -48,6 +50,9 @@ if (self === top) {
     const cfg = { d: clampScale(c.scale), m: clampScale(c.scale_mobile) }
     try { localStorage.setItem('uiscale', JSON.stringify(cfg)) } catch {}
     applyScale(cfg)
+    /* tema situs (Liquid Glass / Monochrome): kalau admin menggantinya, simpan lalu muat ulang SEKALI supaya CSS/JS yang tepat dipakai */
+    const skin = c.theme === 'mono' ? 'mono' : 'glass'
+    try { if (localStorage.getItem('skin') !== skin) { localStorage.setItem('skin', skin); if ((root.dataset.skin || 'glass') !== skin) location.reload() } } catch {}
   }).catch(() => {})
 } else {
   addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.arvoScale) root.style.zoom = clampScale(e.data.arvoScale) / 100 === 1 ? '' : clampScale(e.data.arvoScale) / 100 })

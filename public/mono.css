@@ -1,0 +1,102 @@
+/* mono.css: tema "Monochrome". Hanya aktif kalau <html data-skin="mono"> (diatur admin di Dashboard Admin > Tampilan).
+   Saat aktif, theme.js mematikan glass.css, ios.css, liquid.css & liquid-lens.css, jadi yang berlaku adalah CSS dasar (site/app/motion) + file ini.
+   Isi: hitam-putih murni, garis tipis, permukaan solid (tanpa blur/kaca), sudut kecil, tanpa bayangan. Mendukung mode Gelap & Terang. */
+
+html[data-skin=mono]{
+  --bg:#000;--card:#0b0b0b;--line:#2a2a2a;--tx:#fafafa;--mut:#8f8f8f;--ac:#fafafa;--acx:#000;--ok:#d9d9d9;--bad:#bdbdbd;--r:8px;
+  --g:#fafafa;--gx:#000;--gh:#d9d9d9;--blue:#d9d9d9;--amber:#bdbdbd;--red:#bdbdbd;--shadow:none;--glow:#fafafa;
+  --ios-blue:#fafafa;--ios-green:#d9d9d9;--ios-orange:#bdbdbd;--ios-red:#bdbdbd;--ios-purple:#bdbdbd;--ios-teal:#d9d9d9;--ios-gray:#8f8f8f;
+  --hv:rgba(255,255,255,.07);color-scheme:dark}
+html[data-skin=mono][data-theme=light]{
+  --bg:#fff;--card:#fafafa;--line:#e3e3e3;--tx:#0a0a0a;--mut:#6b6b6b;--ac:#0a0a0a;--acx:#fff;--ok:#262626;--bad:#525252;
+  --g:#0a0a0a;--gx:#fff;--gh:#262626;--blue:#262626;--amber:#525252;--red:#525252;--glow:#0a0a0a;
+  --ios-blue:#0a0a0a;--ios-green:#262626;--ios-orange:#525252;--ios-red:#525252;--ios-purple:#525252;--ios-teal:#262626;--ios-gray:#6b6b6b;
+  --hv:rgba(0,0,0,.05);color-scheme:light}
+
+/* tanpa blur / kaca di mana pun (CSS dasar & CSS yang disisipkan common.js) */
+html[data-skin=mono] *,html[data-skin=mono] *::before,html[data-skin=mono] *::after,html[data-skin=mono] ::backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+
+html[data-skin=mono] body{background:var(--bg);color:var(--tx);font-feature-settings:"ss01","cv11";letter-spacing:-.005em}
+html[data-skin=mono] ::selection{background:var(--tx);color:var(--bg)}
+html[data-skin=mono] a{text-decoration-color:color-mix(in srgb,var(--tx) 35%,transparent);text-underline-offset:3px}
+html[data-skin=mono] h1,html[data-skin=mono] h2,html[data-skin=mono] h3{letter-spacing:-.035em;font-weight:700}
+html[data-skin=mono] .sub,html[data-skin=mono] .mut{color:var(--mut)}
+html[data-skin=mono] hr{border:0;border-top:1px solid var(--line)}
+html[data-skin=mono]{scrollbar-color:var(--line) transparent}
+
+/* bar atas */
+html[data-skin=mono] .nav{background:var(--bg)!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+html[data-skin=mono] .nav.sc{border-bottom-color:var(--line)!important}
+html[data-skin=mono] .nav .links a,html[data-skin=mono] .nav .links button{border-radius:6px;box-shadow:none!important;background:none}
+html[data-skin=mono] .nav .links a:hover,html[data-skin=mono] .nav .links button:hover{background:var(--hv)}
+html[data-skin=mono] .nav .links a.on,html[data-skin=mono] .nav .links a[aria-current]{background:var(--tx);color:var(--bg)}
+
+/* drawer, menu profil, dropdown, dialog, tombol melayang: solid + garis tipis */
+html[data-skin=mono] .dr,html[data-skin=mono] .pm,html[data-skin=mono] .sel-m,html[data-skin=mono] dialog,
+html[data-skin=mono] .hang-pn,html[data-skin=mono] .hang-bt,html[data-skin=mono] .toast,html[data-skin=mono] .lq-lens{
+  background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--tx)}
+html[data-skin=mono] .dr{border-width:0 1px 0 0!important;border-radius:0!important}
+html[data-skin=mono] .pm,html[data-skin=mono] .sel-m,html[data-skin=mono] dialog,html[data-skin=mono] .hang-pn{border-radius:12px!important}
+html[data-skin=mono] .dr-it:hover,html[data-skin=mono] .pm-it:hover,html[data-skin=mono] .sel-o:hover{background:var(--hv)!important}
+html[data-skin=mono] .dr-it.on,html[data-skin=mono] .dr-it.act,html[data-skin=mono] .sel-o.on,html[data-skin=mono] .sel-o[aria-selected=true]{background:var(--tx)!important;color:var(--bg)!important}
+html[data-skin=mono] dialog::backdrop,html[data-skin=mono] dialog[open]::backdrop{background:rgba(0,0,0,.62)!important}
+html[data-skin=mono][data-theme=light] dialog::backdrop,html[data-skin=mono][data-theme=light] dialog[open]::backdrop{background:rgba(255,255,255,.7)!important}
+html[data-skin=mono] .hang-ic,html[data-skin=mono] .hang.ok .hang-ic{background:var(--hv);color:var(--tx)}
+html[data-skin=mono] .hang:not(.ok):not(.open) .hang-bt::after{border-color:var(--tx)}
+
+/* kartu & panel: datar, garis 1px, tanpa bayangan */
+html[data-skin=mono] .card,html[data-skin=mono] .panel,html[data-skin=mono] .plan,html[data-skin=mono] .tile,html[data-skin=mono] .grp,
+html[data-skin=mono] .lgx,html[data-skin=mono] .ios-group{
+  background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:none!important}
+html[data-skin=mono] .card::before,html[data-skin=mono] .card::after,html[data-skin=mono] .panel::before,html[data-skin=mono] .panel::after,
+html[data-skin=mono] .plan::before,html[data-skin=mono] .plan::after,html[data-skin=mono] .tile::before,html[data-skin=mono] .tile::after{display:none!important}
+html[data-skin=mono] .plan:hover,html[data-skin=mono] .tile:hover,html[data-skin=mono] a.card:hover{border-color:var(--tx)!important;transform:none}
+
+/* tombol: hitam-putih, balik warna saat disentuh */
+html[data-skin=mono] .btn{background:var(--ac)!important;color:var(--acx)!important;border:1px solid var(--ac)!important;border-radius:8px;box-shadow:none!important;filter:none!important;background-image:none!important}
+html[data-skin=mono] .btn:hover{background:transparent!important;color:var(--tx)!important;border-color:var(--tx)!important}
+html[data-skin=mono] .btn.ghost,html[data-skin=mono] .btn.sm:not(.go){background:transparent!important;color:var(--tx)!important;border:1px solid var(--line)!important}
+html[data-skin=mono] .btn.ghost:hover,html[data-skin=mono] .btn.sm:not(.go):hover{border-color:var(--tx)!important;background:var(--hv)!important}
+html[data-skin=mono] .btn.go{background:var(--ac)!important;color:var(--acx)!important;border-color:var(--ac)!important}
+html[data-skin=mono] .btn.go:hover{background:transparent!important;color:var(--tx)!important;border-color:var(--tx)!important}
+html[data-skin=mono] .btn.bad,html[data-skin=mono] .btn.danger,html[data-skin=mono] .btn.red{background:transparent!important;color:var(--tx)!important;border:1px dashed var(--tx)!important}
+html[data-skin=mono] .btn:disabled{opacity:.4}
+
+/* input */
+html[data-skin=mono] input,html[data-skin=mono] select,html[data-skin=mono] textarea{
+  background:transparent!important;color:var(--tx)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
+html[data-skin=mono] input:focus,html[data-skin=mono] select:focus,html[data-skin=mono] textarea:focus{border-color:var(--tx)!important;outline:none!important;box-shadow:0 0 0 3px var(--hv)!important}
+html[data-skin=mono] input::placeholder,html[data-skin=mono] textarea::placeholder{color:var(--mut)}
+html[data-skin=mono] input[type=range]{accent-color:var(--tx);border:0!important;padding:0}
+html[data-skin=mono] input[type=checkbox],html[data-skin=mono] input[type=radio]{accent-color:var(--tx)}
+
+/* tabel, kode, lencana */
+html[data-skin=mono] table{border-color:var(--line)}
+html[data-skin=mono] th,html[data-skin=mono] td{border-color:var(--line)!important}
+html[data-skin=mono] pre,html[data-skin=mono] code{background:var(--hv)!important;color:var(--tx)!important;border-radius:6px}
+html[data-skin=mono] pre{border:1px solid var(--line)!important}
+html[data-skin=mono] .tag,html[data-skin=mono] .badge,html[data-skin=mono] .chip,html[data-skin=mono] .pill,html[data-skin=mono] .vb{
+  background:transparent!important;color:var(--tx)!important;border:1px solid var(--line)!important;box-shadow:none!important;animation:none!important;filter:none!important}
+html[data-skin=mono] .pc-name .nm,html[data-skin=mono] .pc-name.gold .nm{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--tx)!important;animation:none!important}
+
+/* gambar & video ikut hitam-putih (aman untuk QR, tetap bisa dipindai) */
+html[data-skin=mono] img,html[data-skin=mono] video,html[data-skin=mono] canvas,html[data-skin=mono] .herobox{filter:grayscale(1) contrast(1.04)}
+html[data-skin=mono] .herobox{filter:none;border-bottom:1px solid var(--line)}
+html[data-skin=mono] .herobox video{filter:grayscale(1) contrast(1.05)}
+html[data-skin=mono] .herobox::before,html[data-skin=mono] .herobox::after{background:linear-gradient(var(--bg),transparent 35%,transparent 65%,var(--bg))!important;opacity:.85}
+
+/* animasi dasar tetap, tapi tanpa sorot warna */
+html[data-skin=mono] .skel,html[data-skin=mono] .shimmer{background:linear-gradient(90deg,var(--hv),var(--line),var(--hv))!important;background-size:200% 100%}
+
+/* elemen yang warnanya ditulis langsung di CSS/JS: dipaksa abu-abu */
+html[data-skin=mono] .logo,html[data-skin=mono] .logo-an{background:var(--tx)!important;color:var(--bg)!important;border-radius:6px!important;box-shadow:none!important}
+html[data-skin=mono] .pm-av{filter:grayscale(1)}
+html[data-skin=mono] .ribbon{background:var(--tx)!important;color:var(--bg)!important;animation:none!important}
+html[data-skin=mono] .dr-sic,html[data-skin=mono] .dr-sic.ig{background:var(--hv)!important;color:var(--tx)!important;filter:grayscale(1)}
+html[data-skin=mono] .dr-sw[aria-checked=true] i,html[data-skin=mono] .pm-sw[aria-checked=true] i{background:var(--tx)}
+html[data-skin=mono] #splash{filter:grayscale(1)}
+html[data-skin=mono] .sp-fillbar{background:var(--tx)!important;box-shadow:none!important}
+html[data-skin=mono] .sp-dot{filter:none!important}
+html[data-skin=mono] .logo .lg-p,html[data-skin=mono] .logo .lg-s{fill:var(--bg)!important;stroke:var(--bg)!important}
+html[data-skin=mono] .logo svg{color:var(--bg)}
